@@ -64,7 +64,7 @@
 <body>
 <header>
   <img id="logoHead" src="__LOGO_DATA__" alt="Akiba Brawlers">
-  <div class="sub">秋葉原 &nbsp;<b>AKIHABARA, TOKYO</b>&nbsp; • v0.7</div>
+  <div class="sub">秋葉原 &nbsp;<b>AKIHABARA, TOKYO</b>&nbsp; • v0.8</div>
 </header>
 
 <div id="wrap"><canvas id="game" width="1280" height="720"></canvas><div id="scan"></div>
@@ -92,6 +92,7 @@
 <div id="bar">
   <button id="modeCpu" class="on">VS CPU</button>
   <button id="mode2p">2 GIOCATORI</button>
+  <button id="modeCpuCpu">CPU VS CPU</button>
   <button id="btnSound">AUDIO: ON</button>
   <button id="btnPause">⏸ PAUSA</button>
   <button id="btnFull">SCHERMO INTERO</button>
@@ -143,7 +144,7 @@ const CHARS=[
   quote:"Akihabara è mia. Referto chiuso.",accent:"#d7dde8",projColor:"#e8edf5",scale:1.78,
   speed:.93,power:1.16,jump:.93,maxHp:112,
   anim:{idle:[0,1,2,3],walk:[8,9,10,11],crouch:[12,13],jump:[14],punch:[17,15,16],cpunch:[18],kick:[19,20,21],sweep:[19],special:[23,24],block:[26],hurt:[27],ko:[28],win:[5],taunt:[5]}},
- {id:"bass",name:"Bass",title:"Passo leggero",desc:"Capelli lunghi, colpi rapidi.",special:"Onda Verde",
+ {id:"bass",name:"Bass",title:"Passo leggero",desc:"Capelli lunghi, colpi rapidi.",special:"Non indugiamo oltre",
   quote:"Troppo lento. Riprova a tempo.",accent:"#ff2233",projColor:"#ff2233",scale:1.82,
   speed:1.13,power:.96,jump:1.09,maxHp:96,
   anim:{idle:[0,1,2,3],walk:[8,9,10,11,12],crouch:[13,14],jump:[17,18],punch:[19,20],cpunch:[21,22],kick:[23,24,25,26],sweep:[29],special:[27,28],block:[31],hurt:[32,33],ko:[34],win:[27],taunt:[27]}},
@@ -155,7 +156,7 @@ const CHARS=[
 
 /* ---------- Stato ---------- */
 const S={screen:"title",mode:"cpu",time:0,phase:"intro",phaseT:0,round:1,wins:[0,0],timer:60,
-  fighters:[],projectiles:[],particles:[],floaters:[],shake:0,hitstop:0,slow:0,paused:false,muted:false,
+  fighters:[],projectiles:[],beams:[],particles:[],floaters:[],shake:0,hitstop:0,slow:0,paused:false,muted:false,
   selectStep:0,cursor:0,chosen:[-1,-1],hover:-1,stageIdx:0,stageCursor:0,stageHover:-1,winner:-1,announce:"",announceT:0,
   combo:[0,0],comboT:[0,0],musicStep:0,musicT:0,started:false,cam:0};
 const keys=new Set(),pressed=new Set();
@@ -182,7 +183,7 @@ function noise(dur,vol){ if(!AC||S.muted)return; const n=AC.createBufferSource()
 const sfx={swing:()=>noise(.08,.05),hit:()=>{noise(.12,.22);tone(140,.12,"triangle",.2,-70);},
   kick:()=>{noise(.16,.26);tone(95,.18,"triangle",.24,-45);},block:()=>tone(520,.09,"square",.1,-160),
   jump:()=>tone(300,.16,"square",.06,260),special:()=>{tone(660,.25,"sawtooth",.09,520);},
-  ko:()=>{noise(.5,.3);tone(70,.6,"triangle",.3,-35);},select:()=>tone(880,.09,"square",.09,220),
+  ko:()=>{noise(.5,.3);tone(70,.6,"triangle",.3,-35);},beam:()=>{tone(1200,.5,"sawtooth",.16,-950);noise(.45,.2);},select:()=>tone(880,.09,"square",.09,220),
   confirm:()=>{tone(660,.09,"square",.1);setTimeout(()=>tone(990,.14,"square",.1),80);}};
 
 /* ---------- Lottatori ---------- */
@@ -199,13 +200,13 @@ function startMatch(p1,p2,mode){
   S.themeName=CHARS[themeChar].name; playTrack(THEMES[themeChar]);
   S.screen="versus"; S.phase="versus"; S.phaseT=0;
   S.fighters=[makeFighter(p1,0),makeFighter(p2,1)];
-  S.projectiles=[];S.particles=[];S.floaters=[];S.combo=[0,0];
+  S.projectiles=[];S.beams=[];S.particles=[];S.floaters=[];S.combo=[0,0];
 }
 function startRound(){
   const e=S.fighters.map(f=>Math.max(35,f.energy));
   S.fighters=[makeFighter(S.chosen[0],0),makeFighter(S.chosen[1],1)];
   S.fighters[0].energy=e[0];S.fighters[1].energy=e[1];
-  S.projectiles=[];S.particles=[];S.floaters=[];S.combo=[0,0];S.comboT=[0,0];
+  S.projectiles=[];S.beams=[];S.particles=[];S.floaters=[];S.combo=[0,0];S.comboT=[0,0];
   S.timer=60;S.phase="intro";S.phaseT=0;S.screen="fight";S.paused=false;
   announce("ROUND "+S.round);
 }
@@ -258,6 +259,7 @@ function aiInput(f,opp,dt){
     punchP:press.has("punch"),kickP:press.has("kick"),specialP:press.has("special")};
 }
 function getInput(i,dt){
+  if(S.mode==="cpucpu")return aiInput(S.fighters[i],S.fighters[1-i],dt);
   if(i===0)return humanInput(P1MAP);
   if(S.mode==="2p")return humanInput(P2MAP);
   return aiInput(S.fighters[1],S.fighters[0],dt);
@@ -340,8 +342,14 @@ function updateFighter(f,opp,inp,dt){
       f.attackT+=dt;const a=ATK[f.attack];
       if(f.attack==="special"&&!f.spawned&&f.attackT>=.32){
         f.spawned=true;
-        S.projectiles.push({x:f.x+f.facing*112,y:f.y-218,vx:f.facing*640,owner:f.side,color:f.c.projColor,t:0,dmg:ATK.special.dmg});
-        sparks(f.x+f.facing*112,f.y-218,f.c.projColor,14,280);
+        if(f.c.id==="bass"){
+          S.beams.push({x:f.x+f.facing*104,y:f.y-218,dir:f.facing,owner:f.side,t:0,life:.6,hitDone:false,dmg:16});
+          S.shake=Math.max(S.shake,7);sfx.beam();
+          sparks(f.x+f.facing*104,f.y-218,"#ff2233",22,420);
+        }else{
+          S.projectiles.push({x:f.x+f.facing*112,y:f.y-218,vx:f.facing*640,owner:f.side,color:f.c.projColor,t:0,dmg:ATK.special.dmg});
+          sparks(f.x+f.facing*112,f.y-218,f.c.projColor,14,280);
+        }
       }
       if(f.attack!=="special"&&!f.hitDone&&f.attackT>=a.from&&f.attackT<=a.to){
         const dx=(opp.x-f.x)*f.facing;
@@ -392,6 +400,40 @@ function updateProjectiles(dt){
       ps[i].dead=ps[j].dead=true;sparks((ps[i].x+ps[j].x)/2,ps[i].y,"#ffffff",26,540);sfx.block();
     }
   S.projectiles=S.projectiles.filter(p=>!p.dead&&p.x>-80&&p.x<W+80);
+}
+function updateBeams(dt){
+  for(const b of S.beams){
+    b.t+=dt;
+    const att=S.fighters[b.owner],def=S.fighters[1-b.owner];
+    if(!b.hitDone&&b.t>=.04&&def&&!def.ko){
+      const inFront=(def.x-att.x)*b.dir>30;
+      const top=def.y-(def.crouch?195:308);
+      if(inFront&&b.y>top&&b.y<def.y-10){
+        b.hitDone=true;
+        applyHit(att,def,b.dmg,"special",def.x,def.y-218);
+      }
+    }
+    if(Math.random()<.9)S.particles.push({x:b.x+b.dir*rnd(60,760),y:b.y+rnd(-34,34),
+      vx:b.dir*rnd(200,520),vy:rnd(-40,40),life:.3,t:0,color:Math.random()<.5?"#ff2233":"#ffffff",size:rnd(2,6)});
+  }
+  S.beams=S.beams.filter(b=>b.t<b.life);
+}
+function drawBeam(b){
+  const fade=clamp(1-b.t/b.life,0,1),grow=clamp(b.t/.07,0,1);
+  const x2=b.dir>0?W+40:-40,len=Math.abs(x2-b.x)*grow;
+  const ex=b.x+b.dir*len;
+  ctx.save();ctx.globalAlpha=fade;
+  ctx.shadowColor="#ff2233";ctx.shadowBlur=34;
+  ctx.fillStyle="rgba(225,6,27,.85)";
+  ctx.fillRect(Math.min(b.x,ex),b.y-34,len,68);
+  ctx.fillStyle="#ff5b6a";ctx.fillRect(Math.min(b.x,ex),b.y-19,len,38);
+  ctx.fillStyle="#ffffff";ctx.fillRect(Math.min(b.x,ex),b.y-8,len,16);
+  ctx.shadowBlur=0;
+  ctx.beginPath();ctx.arc(b.x,b.y,44+Math.sin(S.time*40)*7,0,7);
+  ctx.fillStyle="rgba(255,255,255,.9)";ctx.fill();
+  ctx.beginPath();ctx.arc(b.x,b.y,30,0,7);ctx.fillStyle="#ff2233";ctx.fill();
+  txt("NON INDULGIAMO OLTRE",clamp(b.x+b.dir*430,330,W-330),b.y-72,46,"#ffffff","center",900,"#8f0a18");
+  ctx.restore();
 }
 function separate(){
   const[a,b]=S.fighters;if(!a||!b||a.ko||b.ko)return;
@@ -556,8 +598,8 @@ function drawTitle(){
   txt("秋葉原 AKIHABARA, TOKYO",W/2,500,27,"#ffffff","center",900,"rgba(0,0,0,.85)");
   txt("sciascillo  •  Bass  •  Zechs",W/2,538,26,"#ffb3ba","center",900,"rgba(0,0,0,.85)");
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt(S.mode==="cpu"?"MODALITÀ: VS CPU":"MODALITÀ: 2 GIOCATORI",W/2,644,22,"#d7dde8","center",900,"rgba(0,0,0,.85)");
-  txt("v0.7",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt(S.mode==="cpu"?"MODALITÀ: VS CPU":(S.mode==="cpucpu"?"MODALITÀ: CPU VS CPU":"MODALITÀ: 2 GIOCATORI"),W/2,644,22,"#d7dde8","center",900,"rgba(0,0,0,.85)");
+  txt("v0.8",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function statBar(x,y,label,val,color){
   txt(label,x,y,14,"#cfe0ff","left",800);ctx.fillStyle="rgba(255,255,255,.14)";rr(x+58,y-7,150,14,7);ctx.fill();
@@ -565,7 +607,7 @@ function statBar(x,y,label,val,color){
 }
 function drawSelect(){
   ctx.fillStyle="rgba(5,4,24,.62)";ctx.fillRect(0,0,W,H);
-  const who=S.selectStep===0?"GIOCATORE 1":(S.mode==="cpu"?"SCEGLI L'AVVERSARIO CPU":"GIOCATORE 2");
+  const who=S.mode==="cpucpu"?(S.selectStep===0?"SCEGLI LA CPU 1":"SCEGLI LA CPU 2"):(S.selectStep===0?"GIOCATORE 1":(S.mode==="cpu"?"SCEGLI L'AVVERSARIO CPU":"GIOCATORE 2"));
   txt("SCEGLI IL LOTTATORE",W/2,54,48,"#fff","center",900,"#0a0a10");
   txt(who,W/2,100,25,S.selectStep===0?"#ff5b6a":"#d7dde8","center",900,"rgba(0,0,0,.8)");
   CHARS.forEach((c,i)=>{
@@ -582,13 +624,13 @@ function drawSelect(){
     txt(c.desc,r.x+r.w/2,r.y+382,15,"#dfe9ff","center",600);
     statBar(r.x+46,r.y+408,"VEL",c.speed/1.3,"#d7dde8");
     statBar(r.x+46,r.y+432,"POT",c.power/1.35,"#ff2233");
-    if(S.chosen[0]===i)txt("P1",r.x+36,r.y+82,25,"#ff5b6a","center",900,"#000");
-    if(S.chosen[1]===i)txt(S.mode==="cpu"?"CPU":"P2",r.x+r.w-42,r.y+82,25,"#d7dde8","center",900,"#000");
+    if(S.chosen[0]===i)txt(S.mode==="cpucpu"?"CPU 1":"P1",r.x+42,r.y+82,23,"#ff5b6a","center",900,"#000");
+    if(S.chosen[1]===i)txt(S.mode==="2p"?"P2":"CPU"+(S.mode==="cpucpu"?" 2":""),r.x+r.w-46,r.y+82,23,"#d7dde8","center",900,"#000");
     ctx.restore();
   });
-  txt(S.mode==="cpu"?"Clicca una scheda, oppure A/D + F.  R = avversario casuale":"P1: A/D + F   •   P2: ←/→ + ,   •   oppure clicca le schede",
+  txt(S.mode==="2p"?"P1: A/D + F   •   P2: ←/→ + ,   •   oppure clicca le schede":"Clicca una scheda, oppure A/D + F.  R = scelta casuale",
       W/2,644,20,"#dfe9ff","center",700,"rgba(0,0,0,.85)");
-  txt("Speciali: sciascillo — Palmo d'Urto • Bass — Onda Verde • Zechs — Pugno di Fuoco",W/2,678,17,"#aab4c4","center",600,"rgba(0,0,0,.85)");
+  txt("Speciali: sciascillo — Palmo d'Urto • Bass — Non indugiamo oltre (raggio) • Zechs — Pugno di Fuoco",W/2,678,17,"#aab4c4","center",600,"rgba(0,0,0,.85)");
 }
 function stageRect(i){return{x:128+(i%3)*356,y:148+Math.floor(i/3)*242,w:324,h:214};}
 function drawStageSelect(){
@@ -656,6 +698,7 @@ function draw(){
   if(S.screen==="fight"||S.screen==="versus"){
     S.fighters.forEach(f=>drawFighter(f,S.screen==="versus"?1.06:1));
     S.projectiles.forEach(drawProjectile);
+    S.beams.forEach(drawBeam);
   }
   S.particles.forEach(p=>{ctx.globalAlpha=1-p.t/p.life;ctx.fillStyle=p.color;
     ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,7);ctx.fill();});
@@ -710,7 +753,7 @@ function step(dtReal){
     const okP=p2turn?pressed.has("Comma"):pressed.has("KeyF");
     if(leftP){S.cursor=(S.cursor+CHARS.length-1)%CHARS.length;sfx.select();}
     if(rightP){S.cursor=(S.cursor+1)%CHARS.length;sfx.select();}
-    if(pressed.has("KeyR")&&S.selectStep===1&&S.mode==="cpu")chooseChar(Math.floor(Math.random()*CHARS.length));
+    if(pressed.has("KeyR")&&S.mode!=="2p")chooseChar(Math.floor(Math.random()*CHARS.length));
     else if(okP||pressed.has("Enter"))chooseChar(S.cursor);
     if(pressed.has("Escape"))S.screen="title";
   }else if(S.screen==="stage"){
@@ -748,16 +791,16 @@ function step(dtReal){
       const inp1=S.phase==="fight"?getInput(1,dt):empty;
       updateFighter(S.fighters[0],S.fighters[1],inp0,dt);
       if(S.phase==="fight"||S.phase==="roundEnd")updateFighter(S.fighters[1],S.fighters[0],inp1,dt);
-      separate();updateProjectiles(dt);
+      separate();updateProjectiles(dt);updateBeams(dt);
     }
   }
   pressed.clear();
 }
 
 /* ---------- Controlli DOM ---------- */
-const btnCpu=document.getElementById('modeCpu'),btn2p=document.getElementById('mode2p'),
+const btnCpu=document.getElementById('modeCpu'),btn2p=document.getElementById('mode2p'),btnCpuCpu=document.getElementById('modeCpuCpu'),
       btnSound=document.getElementById('btnSound'),btnFull=document.getElementById('btnFull');
-function setMode(m){S.mode=m;btnCpu.classList.toggle('on',m==="cpu");btn2p.classList.toggle('on',m==="2p");
+function setMode(m){S.mode=m;btnCpu.classList.toggle('on',m==="cpu");btn2p.classList.toggle('on',m==="2p");btnCpuCpu.classList.toggle('on',m==="cpucpu");
   if(S.screen==="fight"||S.screen==="versus")toSelect();}
 function toggleMute(){S.muted=!S.muted;btnSound.textContent="AUDIO: "+(S.muted?"OFF":"ON");
   if(master)master.gain.value=S.muted?0:.5;
@@ -765,6 +808,7 @@ function toggleMute(){S.muted=!S.muted;btnSound.textContent="AUDIO: "+(S.muted?"
   if(!S.muted)startBgm();}
 btnCpu.addEventListener('click',()=>{audioInit();setMode("cpu");});
 btn2p.addEventListener('click',()=>{audioInit();setMode("2p");});
+btnCpuCpu.addEventListener('click',()=>{audioInit();setMode("cpucpu");});
 btnSound.addEventListener('click',()=>{audioInit();toggleMute();});
 btnFull.addEventListener('click',()=>{const w=document.getElementById('wrap');if(w.requestFullscreen)w.requestFullscreen();});
 function canvasPos(e){const r=canvas.getBoundingClientRect();
