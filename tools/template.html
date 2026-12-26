@@ -119,6 +119,8 @@ const bgImg=new Image(); bgImg.src="__BG_DATA__";
 const sprImg=new Image(); sprImg.src="__SPRITES_DATA__";
 const logoImg=new Image(); logoImg.src="__LOGO_DATA__";
 const ATLAS=__ATLAS_JSON__;
+const sprMirrorImg=new Image(); sprMirrorImg.src="__SPRITES_MIRROR_DATA__";
+const ATLAS_MIRROR=__ATLAS_MIRROR_JSON__;
 const PORTRAITS={},EYES={};
 const SPEC={};
 ["zaku","emil","cart-0","cart-1","cart-2","cart-3","cart-4","cart-5"].forEach(id=>{
@@ -145,37 +147,6 @@ if(typeof fetch==="function"&&typeof location!=="undefined"&&/^https?:$/.test(lo
     });
   }).catch(()=>{});
 }
-
-/* Palette alternativa mirror match: sciascillo blu, Bass viola, Zechs rosso */
-const TINTED={};
-function buildTinted(){
-  if(!sprImg.complete||!sprImg.naturalWidth||TINTED.done)return;
-  try{
-    for(const id of ["sciascillo","bass","zechs"]){
-      const cv=document.createElement("canvas");cv.width=sprImg.naturalWidth;cv.height=sprImg.naturalHeight;
-      const cx=cv.getContext("2d");cx.drawImage(sprImg,0,0);
-      const img=cx.getImageData(0,0,cv.width,cv.height),d=img.data;
-      for(const key in ATLAS){
-        if(!key.startsWith(id+"_"))continue;
-        const[sx,sy,w,h]=ATLAS[key];
-        for(let y=sy;y<sy+h;y++)for(let x=sx;x<sx+w;x++){
-          const i=(y*cv.width+x)*4,r=d[i],g=d[i+1],b=d[i+2],a=d[i+3];
-          if(a<20)continue;
-          const mx=Math.max(r,g,b),mn=Math.min(r,g,b),lum=(r+g+b)/3;
-          if(id==="bass"){
-            if(g>r+14&&g>=b){d[i]=Math.min(255,g*.95);d[i+1]=g*.42;d[i+2]=Math.min(255,g*1.25);}
-          }else if(mx-mn<52&&lum<128){
-            if(id==="sciascillo"){d[i]=r*.4;d[i+1]=g*.62;d[i+2]=Math.min(255,b*1.5+78);}
-            else{d[i]=Math.min(255,r*1.55+82);d[i+1]=g*.45;d[i+2]=b*.45;}
-          }
-        }
-      }
-      cx.putImageData(img,0,0);TINTED[id]=cv;
-    }
-    TINTED.done=true;
-  }catch(e){}
-}
-if(sprImg.addEventListener)sprImg.addEventListener("load",buildTinted);
 
 /* ---------- Roster: sciascillo, Bass, Zechs ---------- */
 const CHARS=[
@@ -206,7 +177,7 @@ let AC=null,master=null;
 const THEMES=["tema-sciascillo.mp3","tema-bass.mp3","tema-zechs.mp3"];
 const bgm=(typeof Audio!=="undefined")?new Audio("musica.mp3"):null;
 let currentTrack="musica.mp3";
-if(bgm){bgm.loop=true;bgm.preload="auto";bgm.volume=.3;}
+if(bgm){bgm.loop=true;bgm.preload="auto";bgm.volume=.2;}
 function startBgm(){ if(!bgm||S.muted)return; try{const p=bgm.play(); if(p&&p.catch)p.catch(()=>{});}catch(e){} }
 function playTrack(src){ if(!bgm)return;
   if(currentTrack!==src){currentTrack=src;bgm.pause();bgm.src=src;bgm.load();}
@@ -585,12 +556,13 @@ function frameFor(f){
   return A.idle[Math.floor(S.time*5+f.side*2)%A.idle.length];
 }
 function drawSprite(charId,frameIdx,x,y,scale,facing,flash,cropBottom,tinted){
-  const fr=ATLAS[charId+"_"+frameIdx];
+  const useMirror=tinted&&sprMirrorImg.complete&&sprMirrorImg.naturalWidth&&ATLAS_MIRROR[charId+"_"+frameIdx];
+  const fr=useMirror?ATLAS_MIRROR[charId+"_"+frameIdx]:ATLAS[charId+"_"+frameIdx];
   if(!fr||!sprImg.complete||!sprImg.naturalWidth)return;
   let[sx,sy,w,h,ax]=fr;
   const cut=cropBottom?Math.min(h-20,Math.round(cropBottom/scale)):0;
   if(cut>0)h-=cut;
-  const sheet=(tinted&&TINTED[charId])?TINTED[charId]:sprImg;
+  const sheet=useMirror?sprMirrorImg:sprImg;
   ctx.save();ctx.translate(x,y);ctx.scale(facing*scale,scale);
   ctx.imageSmoothingEnabled=true;
   ctx.drawImage(sheet,sx,sy,w,h,-ax,-h,w,h);
@@ -698,7 +670,7 @@ function drawTitle(){
   txt("sciascillo  •  Bass  •  Zechs",W/2,538,26,"#ffb3ba","center",900,"rgba(0,0,0,.85)");
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
   txt(S.mode==="cpu"?"MODALITÀ: VS CPU":(S.mode==="cpucpu"?"MODALITÀ: CPU VS CPU":"MODALITÀ: 2 GIOCATORI"),W/2,644,22,"#d7dde8","center",900,"rgba(0,0,0,.85)");
-  txt("v0.14",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.15",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function statBar(x,y,label,val,color){
   txt(label,x,y,14,"#cfe0ff","left",800);ctx.fillStyle="rgba(255,255,255,.14)";rr(x+58,y-7,150,14,7);ctx.fill();
