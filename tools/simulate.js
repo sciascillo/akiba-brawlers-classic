@@ -146,6 +146,8 @@ for (const ci of [1, 2, 0]) {
 // 11) CPU vs CPU: combattono da sole
 SMF.startMatch(0, 2, 'cpucpu'); steps(60 * 12);
 check('CPU vs CPU combatte da sola', S.fighters[0].hp < SMF.CHARS[0].maxHp || S.fighters[1].hp < SMF.CHARS[2].maxHp || S.wins[0] + S.wins[1] > 0);
+S.phase = 'matchEnd'; S.winner = 0; SMF.draw();
+check('draw() fine partita con occhi vincitore senza errori', true);
 SMF.draw();
 check('draw() senza errori', true);
 

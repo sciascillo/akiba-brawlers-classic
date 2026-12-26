@@ -322,7 +322,6 @@ function startAttack(f,kind){
     if(f.energy<25){floater(f.x,f.y-350,"ENERGIA!","#d7dde8");return;}
     if(f.y<GROUND-1)return;
     f.energy-=25;
-    S.cutin={charIdx:f.charIdx,side:f.side,t:0,life:.9};
   }
   f.attack=kind;f.attackT=0;f.hitDone=false;f.spawned=false;f.tauntT=0;
   if(kind==="special")sfx.special();else sfx.swing();
@@ -654,7 +653,7 @@ function drawTitle(){
   txt("sciascillo  •  Bass  •  Zechs",W/2,538,26,"#ffb3ba","center",900,"rgba(0,0,0,.85)");
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
   txt(S.mode==="cpu"?"MODALITÀ: VS CPU":(S.mode==="cpucpu"?"MODALITÀ: CPU VS CPU":"MODALITÀ: 2 GIOCATORI"),W/2,644,22,"#d7dde8","center",900,"rgba(0,0,0,.85)");
-  txt("v0.12",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.13",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function statBar(x,y,label,val,color){
   txt(label,x,y,14,"#cfe0ff","left",800);ctx.fillStyle="rgba(255,255,255,.14)";rr(x+58,y-7,150,14,7);ctx.fill();
@@ -771,18 +770,26 @@ function drawVersus(){
   if(S.themeName)txt("♪ TEMA: "+S.themeName.toUpperCase(),W/2,438,26,"#ffb3ba","center",900,"rgba(0,0,0,.85)");
   txt("STAGE — "+currentStage().name.toUpperCase()+(currentStage().sub?" • "+currentStage().sub:""),W/2,664,27,"#fff","center",900,"rgba(0,0,0,.85)");
 }
-const BTN_REMATCH={x:W/2-250,y:472,w:230,h:58},BTN_SELECT={x:W/2+20,y:472,w:230,h:58};
+const BTN_REMATCH={x:W/2-250,y:508,w:230,h:58},BTN_SELECT={x:W/2+20,y:508,w:230,h:58};
 function drawButton(r,label,color){ctx.fillStyle="rgba(10,10,36,.94)";rr(r.x,r.y,r.w,r.h,14);ctx.fill();
   ctx.strokeStyle=color;ctx.lineWidth=3;rr(r.x,r.y,r.w,r.h,14);ctx.stroke();txt(label,r.x+r.w/2,r.y+r.h/2,23,"#fff","center",900);}
 function drawMatchEnd(){
   const w=S.fighters[S.winner];if(!w)return;
   ctx.fillStyle="rgba(5,4,24,.52)";ctx.fillRect(0,0,W,H);
-  ctx.fillStyle="rgba(14,8,12,.97)";rr(W/2-360,150,720,410,24);ctx.fill();
-  ctx.strokeStyle="#ff2233";ctx.lineWidth=4;rr(W/2-360,150,720,410,24);ctx.stroke();
-  txt(w.c.name+" VINCE!",W/2,226,60,"#ff2233","center",900,"#ffffff");
-  txt("«"+w.c.quote+"»",W/2,302,27,"#fff","center",700);
-  txt("Round vinti: "+S.wins[0]+" — "+S.wins[1]+"   •   "+currentStage().name+" resta sua, per ora.",W/2,356,20,"#c9d2e0","center",600);
-  txt("Invio = rivincita      Esc/Q = selezione",W/2,420,19,"#aab4c4","center",600);
+  const eyes=EYES[w.c.id];
+  if(eyes&&eyes.complete&&eyes.naturalWidth){
+    const bh=168,sc=Math.max(W/eyes.naturalWidth,bh/eyes.naturalHeight);
+    ctx.save();ctx.beginPath();ctx.rect(0,0,W,bh);ctx.clip();
+    ctx.drawImage(eyes,(W-eyes.naturalWidth*sc)/2,(bh-eyes.naturalHeight*sc)/2,
+      eyes.naturalWidth*sc,eyes.naturalHeight*sc);ctx.restore();
+    ctx.fillStyle="#e1061b";ctx.fillRect(0,bh,W,6);
+  }
+  ctx.fillStyle="rgba(14,8,12,.97)";rr(W/2-360,196,720,410,24);ctx.fill();
+  ctx.strokeStyle="#ff2233";ctx.lineWidth=4;rr(W/2-360,196,720,410,24);ctx.stroke();
+  txt(w.c.name+" VINCE!",W/2,272,60,"#ff2233","center",900,"#ffffff");
+  txt("«"+w.c.quote+"»",W/2,348,27,"#fff","center",700);
+  txt("Round vinti: "+S.wins[0]+" — "+S.wins[1]+"   •   "+currentStage().name+" resta sua, per ora.",W/2,402,20,"#c9d2e0","center",600);
+  txt("Invio = rivincita      Esc/Q = selezione",W/2,462,19,"#aab4c4","center",600);
   drawButton(BTN_REMATCH,"RIVINCITA","#ff2233");drawButton(BTN_SELECT,"SELEZIONE","#d7dde8");
 }
 function drawCutin(){
