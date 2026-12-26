@@ -14,6 +14,7 @@ def main():
     html = (ROOT / "tools/template.html").read_text()
     html = html.replace("__BG_DATA__", data_uri(ROOT / "assets/bg-akihabara.jpg", "image/jpeg"))
     html = html.replace("__SPRITES_DATA__", data_uri(ROOT / "assets/sprites.png", "image/png"))
+    html = html.replace("__LOGO_DATA__", data_uri(ROOT / "assets/logo.webp", "image/webp"))
     html = html.replace("__FAVICON_DATA__", data_uri(ROOT / "assets/favicon.png", "image/png"))
     html = html.replace("__ATLAS_JSON__", (ROOT / "assets/atlas.json").read_text())
     (ROOT / "index.html").write_text(html)

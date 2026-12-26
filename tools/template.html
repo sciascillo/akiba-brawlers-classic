@@ -3,37 +3,37 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Super Mugen Fighter — Akihabara, Tokyo</title>
+<title>Akiba Brawlers — Akihabara, Tokyo</title>
 <link rel="icon" href="__FAVICON_DATA__">
-<meta name="description" content="Super Mugen Fighter (nome provvisorio): picchiaduro 2D ambientato ad Akihabara, Tokyo. sciascillo, Bass e Zechs si sfidano nel browser.">
+<meta name="description" content="Akiba Brawlers: picchiaduro 2D ambientato ad Akihabara, Tokyo. sciascillo, Bass e Zechs si sfidano nel browser.">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{background:#070714;color:#fff;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px 10px 26px;background-image:radial-gradient(900px 500px at 50% -10%,#2a1450 0%,#070714 60%)}
+  body{background:#08080d;color:#fff;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px 10px 26px;background-image:radial-gradient(900px 500px at 50% -10%,#4a0d16 0%,#08080d 62%)}
   header{text-align:center;margin-bottom:10px}
-  h1{font-size:clamp(24px,4.6vw,44px);letter-spacing:2px;font-weight:900;font-style:italic;background:linear-gradient(180deg,#fff 20%,#ffd94d 45%,#ff7a1a 70%,#ff2e88);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.55))}
-  .sub{color:#9fd8ff;letter-spacing:4px;font-size:clamp(10px,1.8vw,14px);font-weight:700;margin-top:2px}
-  .sub b{color:#ff5fa2}
-  #wrap{position:relative;width:min(1180px,98vw);aspect-ratio:16/9;border:3px solid #2b2b55;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #000,0 18px 60px rgba(255,46,136,.22),0 0 90px rgba(0,200,255,.14);background:#0b0b24}
+  #logoHead{width:min(540px,92vw);display:block;margin:0 auto;filter:drop-shadow(0 6px 18px rgba(225,6,27,.35))}
+  .sub{color:#c9d2e0;letter-spacing:4px;font-size:clamp(10px,1.8vw,14px);font-weight:700;margin-top:2px}
+  .sub b{color:#ff2233}
+  #wrap{position:relative;width:min(1180px,98vw);aspect-ratio:16/9;border:3px solid #4a121c;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #000,0 18px 60px rgba(225,6,27,.3),0 0 90px rgba(225,6,27,.14);background:#0d0d14}
   canvas{width:100%;height:100%;display:block}
   #scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
   #bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:12px;width:min(1180px,98vw)}
-  button{background:#171736;color:#dfe9ff;border:2px solid #3a3a75;border-radius:999px;padding:8px 16px;font-weight:800;letter-spacing:1px;cursor:pointer;font-size:13px}
-  button:hover{border-color:#ff5fa2;color:#fff}
-  button.on{background:linear-gradient(180deg,#ff5fa2,#d81b72);border-color:#ffd94d;color:#fff}
-  #help{width:min(1180px,98vw);text-align:center;color:#aebadd;font-size:13px;line-height:1.65;margin-top:8px}
-  #help b{color:#ffd94d}
+  button{background:#14141c;color:#f2f4f8;border:2px solid #5a1a24;border-radius:999px;padding:8px 16px;font-weight:800;letter-spacing:1px;cursor:pointer;font-size:13px}
+  button:hover{border-color:#ff2233;color:#fff}
+  button.on{background:linear-gradient(180deg,#ff2a3c,#b30d1e);border-color:#f2f4f8;color:#fff}
+  #help{width:min(1180px,98vw);text-align:center;color:#b8c0cf;font-size:13px;line-height:1.65;margin-top:8px}
+  #help b{color:#ff4657}
   #touch{display:none;width:min(1180px,98vw);margin-top:10px;justify-content:space-between;gap:8px}
   .tgroup{display:flex;gap:8px;flex-wrap:wrap}
-  .tbtn{width:58px;height:58px;border-radius:50%;font-size:12px;padding:0;background:rgba(23,23,54,.9)}
-  .tbtn:active{background:#d81b72}
+  .tbtn{width:58px;height:58px;border-radius:50%;font-size:12px;padding:0;background:rgba(20,20,28,.92)}
+  .tbtn:active{background:#b30d1e}
   @media (pointer:coarse){#touch{display:flex}#help{font-size:12px}}
-  footer{color:#5f6b96;font-size:12px;margin-top:14px;text-align:center;line-height:1.6}
+  footer{color:#7d8698;font-size:12px;margin-top:14px;text-align:center;line-height:1.6}
 </style>
 </head>
 <body>
 <header>
   <h1>SUPER MUGEN FIGHTER</h1>
-  <div class="sub">秋葉原 &nbsp;<b>AKIHABARA, TOKYO</b>&nbsp; • v0.2 SPRITE EDITION</div>
+  <div class="sub">秋葉原 &nbsp;<b>AKIHABARA, TOKYO</b>&nbsp; • v0.3</div>
 </header>
 
 <div id="wrap"><canvas id="game" width="1280" height="720"></canvas><div id="scan"></div></div>
@@ -65,7 +65,7 @@
   Accovacciato + pugno/calcio = colpi bassi e spazzata. Puoi colpire anche in salto.
 </div>
 
-<footer>Super Mugen Fighter (nome provvisorio) — stage e sprite dei personaggi forniti da Francesco.<br>Motore, animazioni, musica ed effetti creati per questo progetto.</footer>
+<footer>Akiba Brawlers — stage e sprite dei personaggi forniti da Francesco.<br>Motore, animazioni, musica ed effetti creati per questo progetto.</footer>
 
 <script>
 "use strict";
@@ -79,20 +79,21 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 /* Asset forniti da Francesco, incorporati da tools/build.py */
 const bgImg=new Image(); bgImg.src="__BG_DATA__";
 const sprImg=new Image(); sprImg.src="__SPRITES_DATA__";
+const logoImg=new Image(); logoImg.src="__LOGO_DATA__";
 const ATLAS=__ATLAS_JSON__;
 
 /* ---------- Roster: sciascillo, Bass, Zechs ---------- */
 const CHARS=[
  {id:"sciascillo",name:"sciascillo",title:"Guardia pesante",desc:"Occhiali, guanti e mani serie.",special:"Palmo d'Urto",
-  quote:"Akihabara è mia. Referto chiuso.",accent:"#54d8ff",projColor:"#54d8ff",scale:1.78,
+  quote:"Akihabara è mia. Referto chiuso.",accent:"#d7dde8",projColor:"#e8edf5",scale:1.78,
   speed:.93,power:1.16,jump:.93,maxHp:112,
   anim:{idle:[0,1,2,3],walk:[8,9,10,11],crouch:[12,13],jump:[14],punch:[17,15,16],cpunch:[18],kick:[19,20,21],sweep:[19],special:[23,24],block:[26],hurt:[27],ko:[28],win:[5],taunt:[5]}},
  {id:"bass",name:"Bass",title:"Passo leggero",desc:"Capelli lunghi, colpi rapidi.",special:"Onda Verde",
-  quote:"Troppo lento. Riprova a tempo.",accent:"#7dff9a",projColor:"#54ff9a",scale:1.82,
+  quote:"Troppo lento. Riprova a tempo.",accent:"#ff2233",projColor:"#ff2233",scale:1.82,
   speed:1.13,power:.96,jump:1.09,maxHp:96,
   anim:{idle:[0,1,2,3],walk:[8,9,10,11,12],crouch:[13,14],jump:[17,18],punch:[19,20],cpunch:[21,22],kick:[23,24,25,26],sweep:[29],special:[27,28],block:[31],hurt:[32,33],ko:[34],win:[27],taunt:[27]}},
  {id:"zechs",name:"Zechs",title:"Pugni rossi",desc:"Barba, occhiali e zero pazienza.",special:"Pugno di Fuoco",
-  quote:"Brucia. Come i tuoi piani.",accent:"#ff5f4d",projColor:"#ff7a2e",scale:1.78,
+  quote:"Brucia. Come i tuoi piani.",accent:"#ff6a2e",projColor:"#ff6a2e",scale:1.78,
   speed:1.0,power:1.09,jump:1.0,maxHp:106,
   anim:{idle:[0,1,2,3],walk:[8,9,10,11,12,13],crouch:[14,15],jump:[19,20,21],punch:[22,23,24],cpunch:[25],kick:[27,28,29],sweep:[26],special:[30,31,32],block:[33],hurt:[34,35],ko:[37],win:[30],taunt:[30]}}
 ];
@@ -217,7 +218,7 @@ function applyHit(att,def,dmg,kind,hitX,hitY){
   if(canBlock&&def.blocking){
     def.hp=Math.max(1,def.hp-Math.max(1,Math.round(dmg*.12)));
     def.blockT=.2;def.vx=away*(kind==="kick"||kind==="sweep"?330:230);def.energy=clamp(def.energy+5,0,100);
-    sparks(hitX,hitY,"#54d8ff",10,300);floater(def.x,def.y-330,"PARATA","#54d8ff");sfx.block();
+    sparks(hitX,hitY,"#d7dde8",10,300);floater(def.x,def.y-330,"PARATA","#d7dde8");sfx.block();
     S.shake=Math.max(S.shake,3);return false;
   }
   const real=Math.round(dmg*att.c.power);
@@ -230,9 +231,9 @@ function applyHit(att,def,dmg,kind,hitX,hitY){
   att.energy=clamp(att.energy+9,0,100);def.energy=clamp(def.energy+7,0,100);
   const ai=att.side;
   S.combo[ai]=S.comboT[ai]>0?S.combo[ai]+1:1;S.comboT[ai]=1.1;
-  sparks(hitX,hitY,kind==="special"?att.c.projColor:"#ffd94d",(kind==="kick"||kind==="sweep")?22:15,560);
+  sparks(hitX,hitY,kind==="special"?att.c.projColor:"#ffffff",(kind==="kick"||kind==="sweep")?22:15,560);
   floater(def.x,def.y-340,"-"+real,"#fff");
-  if(S.combo[ai]>=2)floater(att.x,att.y-380,S.combo[ai]+" COLPI!","#ff5fa2");
+  if(S.combo[ai]>=2)floater(att.x,att.y-380,S.combo[ai]+" COLPI!","#ff2233");
   S.shake=Math.max(S.shake,(kind==="kick"||kind==="sweep")?9:6);S.hitstop=(kind==="kick"||kind==="sweep")?.055:.035;
   if(kind==="kick"||kind==="sweep")sfx.kick();else sfx.hit();
   if(def.hp<=0)endRound(att.side,true);
@@ -251,7 +252,7 @@ function endRound(winnerSide,ko){
 function startAttack(f,kind){
   if(f.attack||f.hurtT>0||f.ko)return;
   if(kind==="special"){
-    if(f.energy<25){floater(f.x,f.y-350,"ENERGIA!","#54d8ff");return;}
+    if(f.energy<25){floater(f.x,f.y-350,"ENERGIA!","#d7dde8");return;}
     if(f.y<GROUND-1)return;
     f.energy-=25;
   }
@@ -301,7 +302,7 @@ function updateFighter(f,opp,inp,dt){
       const sp=330*f.c.speed*(grounded?1:.84);
       f.vx=mv*sp;
       if(mv!==0&&grounded)f.walkPhase+=dt*7.5;
-      if(inp.jumpP&&grounded&&!f.crouch){f.vy=-1120*f.c.jump;f.tauntT=0;sfx.jump();sparks(f.x,GROUND,"#8fd8ff",6,150);}
+      if(inp.jumpP&&grounded&&!f.crouch){f.vy=-1120*f.c.jump;f.tauntT=0;sfx.jump();sparks(f.x,GROUND,"#d7dde8",6,150);}
       if(inp.tauntP&&grounded)f.tauntT=.9;
       if(inp.punchP)startAttack(f,f.crouch?"cpunch":"punch");
       else if(inp.kickP)startAttack(f,f.crouch?"sweep":"kick");
@@ -347,7 +348,7 @@ function separate(){
 /* ---------- Disegno ---------- */
 function rr(x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 function txt(s,x,y,size,color,align,weight,stroke){
-  ctx.font=(weight||900)+" "+size+"px 'Segoe UI',system-ui,sans-serif";ctx.textAlign=align||"center";ctx.textBaseline="middle";
+  ctx.font="italic "+(weight||900)+" "+size+"px 'Arial Black','Segoe UI',system-ui,sans-serif";ctx.textAlign=align||"center";ctx.textBaseline="middle";
   if(stroke){ctx.lineWidth=Math.max(3,size/7);ctx.strokeStyle=stroke;ctx.strokeText(s,x,y);}
   ctx.fillStyle=color;ctx.fillText(s,x,y);
 }
@@ -366,6 +367,10 @@ function drawBackground(){
   // leggibilità HUD e vignetta
   const top=ctx.createLinearGradient(0,0,0,190);top.addColorStop(0,"rgba(4,4,20,.62)");top.addColorStop(1,"rgba(4,4,20,0)");
   ctx.fillStyle=top;ctx.fillRect(0,0,W,190);
+  const edge=ctx.createLinearGradient(0,0,W,0);
+  edge.addColorStop(0,"rgba(120,4,16,.34)");edge.addColorStop(.18,"rgba(120,4,16,0)");
+  edge.addColorStop(.82,"rgba(120,4,16,0)");edge.addColorStop(1,"rgba(120,4,16,.34)");
+  ctx.fillStyle=edge;ctx.fillRect(0,0,W,H);
   const bot=ctx.createLinearGradient(0,H-120,0,H);bot.addColorStop(0,"rgba(4,4,20,0)");bot.addColorStop(1,"rgba(4,4,20,.5)");
   ctx.fillStyle=bot;ctx.fillRect(0,H-120,W,120);
 }
@@ -415,10 +420,10 @@ function drawFighter(f,scaleMul){
   }
   drawSprite(f.c.id,frameFor(f),f.x,f.y,scale,f.facing,f.flash);
   if((f.blocking||f.blockT>0)&&!f.ko){
-    ctx.save();ctx.strokeStyle="rgba(84,216,255,.9)";ctx.lineWidth=6;ctx.shadowColor="#54d8ff";ctx.shadowBlur=16;
+    ctx.save();ctx.strokeStyle="rgba(84,216,255,.9)";ctx.lineWidth=6;ctx.shadowColor="#d7dde8";ctx.shadowBlur=16;
     ctx.beginPath();ctx.arc(f.x+f.facing*26,f.y-190,104,f.facing>0?-.95:.95+Math.PI,f.facing>0?.95:Math.PI-.95,f.facing<0);ctx.stroke();ctx.restore();
   }
-  if(f.ko){for(let i=0;i<3;i++){const a=S.time*3+i*2.1;txt("★",f.x+Math.cos(a)*58,f.y-66+Math.sin(a)*12,24,"#ffd94d");}}
+  if(f.ko){for(let i=0;i<3;i++){const a=S.time*3+i*2.1;txt("★",f.x+Math.cos(a)*58,f.y-66+Math.sin(a)*12,24,"#ffffff");}}
 }
 function drawProjectile(p){
   ctx.save();ctx.translate(p.x,p.y);ctx.shadowColor=p.color;ctx.shadowBlur=26;
@@ -436,9 +441,9 @@ function drawHUD(){
     const x=i===0?46:W-46-512,y=34,w=512,h=30,dir=i===0?1:-1;
     ctx.save();ctx.translate(i===0?x:x+w,y);ctx.scale(dir,1);
     ctx.fillStyle="rgba(5,5,20,.82)";ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w,0);ctx.lineTo(w-22,h);ctx.lineTo(0,h);ctx.closePath();ctx.fill();
-    ctx.fillStyle="#5a1630";const dw=(w-32)*clamp(f.dhp/f.c.maxHp,0,1);
+    ctx.fillStyle="#3d0d14";const dw=(w-32)*clamp(f.dhp/f.c.maxHp,0,1);
     ctx.beginPath();ctx.moveTo(5,5);ctx.lineTo(5+dw,5);ctx.lineTo(Math.max(5,5+dw-14),h-5);ctx.lineTo(5,h-5);ctx.closePath();ctx.fill();
-    const g=ctx.createLinearGradient(0,0,w,0);g.addColorStop(0,"#ffe95a");g.addColorStop(.6,"#ffb020");g.addColorStop(1,"#ff5f2e");
+    const g=ctx.createLinearGradient(0,0,w,0);g.addColorStop(0,"#ffffff");g.addColorStop(.45,"#ff2233");g.addColorStop(1,"#8f0a18");
     ctx.fillStyle=g;const fw=(w-32)*clamp(f.hp/f.c.maxHp,0,1);
     ctx.beginPath();ctx.moveTo(5,5);ctx.lineTo(5+fw,5);ctx.lineTo(Math.max(5,5+fw-14),h-5);ctx.lineTo(5,h-5);ctx.closePath();ctx.fill();
     ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w,0);ctx.lineTo(w-22,h);ctx.lineTo(0,h);ctx.closePath();ctx.stroke();
@@ -446,42 +451,56 @@ function drawHUD(){
     txt(f.c.name,i===0?52:W-52,86,29,"#fff",i===0?"left":"right",900,"rgba(0,0,0,.75)");
     txt(f.c.title,i===0?52:W-52,112,15,f.c.accent,i===0?"left":"right",800,"rgba(0,0,0,.75)");
     for(let p=0;p<2;p++){ctx.beginPath();ctx.arc(i===0?66+p*30:W-66-p*30,140,10,0,7);
-      ctx.fillStyle=S.wins[i]>p?"#ffd94d":"rgba(255,255,255,.18)";ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();}
+      ctx.fillStyle=S.wins[i]>p?"#ffffff":"rgba(255,255,255,.18)";ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();}
     const ex=i===0?46:W-46-400,ey=H-38,ew=400;
     ctx.fillStyle="rgba(5,5,20,.8)";rr(ex,ey,ew,20,9);ctx.fill();
-    const eg=ctx.createLinearGradient(ex,0,ex+ew,0);eg.addColorStop(0,"#2477ff");eg.addColorStop(1,"#54f0ff");
+    const eg=ctx.createLinearGradient(ex,0,ex+ew,0);eg.addColorStop(0,"#8f0a18");eg.addColorStop(1,"#ff4657");
     ctx.fillStyle=eg;const pw=(ew-8)*clamp(f.energy/100,0,1);
     if(pw>4){rr(i===0?ex+4:ex+ew-4-pw,ey+4,pw,12,6);ctx.fill();}
-    ctx.strokeStyle=f.energy>=25?"#aef1ff":"#55558a";ctx.lineWidth=2;rr(ex,ey,ew,20,9);ctx.stroke();
-    if(f.energy>=25&&Math.sin(S.time*7)>0)txt("SPECIALE PRONTA: "+f.c.special,i===0?ex+8:ex+ew-8,ey-15,15,"#aef1ff",i===0?"left":"right",900,"rgba(0,0,0,.75)");
+    ctx.strokeStyle=f.energy>=25?"#ffffff":"#5a1a24";ctx.lineWidth=2;rr(ex,ey,ew,20,9);ctx.stroke();
+    if(f.energy>=25&&Math.sin(S.time*7)>0)txt("SPECIALE PRONTA: "+f.c.special,i===0?ex+8:ex+ew-8,ey-15,15,"#ffffff",i===0?"left":"right",900,"rgba(0,0,0,.75)");
   });
   ctx.fillStyle="rgba(5,5,20,.88)";rr(W/2-48,24,96,64,12);ctx.fill();
-  ctx.strokeStyle="#ffd94d";ctx.lineWidth=3;rr(W/2-48,24,96,64,12);ctx.stroke();
-  txt(String(Math.max(0,Math.ceil(S.timer))),W/2,58,42,S.timer<=10?"#ff5f6b":"#fff","center",900);
+  ctx.strokeStyle="#ffffff";ctx.lineWidth=3;rr(W/2-48,24,96,64,12);ctx.stroke();
+  txt(String(Math.max(0,Math.ceil(S.timer))),W/2,58,42,S.timer<=10?"#ff2233":"#fff","center",900);
   txt("AKIHABARA • TOKYO",W/2,H-24,15,"rgba(220,235,255,.9)","center",800,"rgba(0,0,0,.75)");
 }
 function drawAnnouncement(){
   if(!S.announce)return;
   const t=S.announceT,scale=t<.18?.5+t/.18*.62:1.12-Math.min(.12,(t-.18)*.2);
   ctx.save();ctx.translate(W/2,300);ctx.scale(scale,scale);ctx.rotate(-.035);
-  const col=S.announce==="K.O.!"?"#ff2e4d":(S.announce==="FIGHT!"?"#ffd94d":"#ffffff");
-  txt(S.announce,0,0,S.announce.length>7?76:104,col,"center",900,"#160a2e");
+  const col=S.announce==="K.O.!"?"#ff2e4d":(S.announce==="FIGHT!"?"#ffffff":"#ffffff");
+  txt(S.announce,0,0,S.announce.length>7?76:104,col,"center",900,"#0a0a10");
   ctx.restore();
 }
 function cardRect(i){return{x:128+i*356,y:138,w:324,h:462};}
+function drawLogo(cx,cy,width){
+  if(logoImg.complete&&logoImg.naturalWidth){
+    const h=width*logoImg.naturalHeight/logoImg.naturalWidth;
+    ctx.save();ctx.shadowColor="rgba(225,6,27,.55)";ctx.shadowBlur=34;
+    ctx.drawImage(logoImg,cx-width/2,cy-h/2,width,h);ctx.restore();
+    return h;
+  }
+  txt("AKIBA BRAWLERS",cx,cy,72,"#ff2233","center",900,"#0a0a10");
+  return 90;
+}
+function slash(x,y,w,color){
+  ctx.save();ctx.fillStyle=color;ctx.beginPath();
+  ctx.moveTo(x,y);ctx.lineTo(x+w,y-14);ctx.lineTo(x+w-46,y+10);ctx.lineTo(x+30,y+22);ctx.closePath();ctx.fill();ctx.restore();
+}
 function drawTitle(){
-  ctx.fillStyle="rgba(5,4,24,.3)";ctx.fillRect(0,0,W,H);
-  drawSprite("sciascillo",CHARS[0].anim.idle[Math.floor(S.time*5)%4],300,GROUND,1.62,1,0);
-  drawSprite("bass",CHARS[1].anim.punch[0],640,GROUND,1.66,1,0);
-  drawSprite("zechs",CHARS[2].anim.idle[Math.floor(S.time*5+2)%4],980,GROUND,1.62,-1,0);
-  txt("秋葉原",W/2,86,40,"#54d8ff","center",900,"#160a2e");
-  ctx.save();ctx.translate(W/2,158);ctx.rotate(-.03);
-  txt("SUPER MUGEN",0,0,88,"#ffd94d","center",900,"#7a1030");
-  txt("FIGHTER",0,84,100,"#ff5fa2","center",900,"#160a2e");ctx.restore();
-  txt("sciascillo  •  Bass  •  Zechs",W/2,330,30,"#fff","center",900,"rgba(0,0,0,.8)");
-  if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,392,29,"#fff","center",900,"#160a2e");
-  txt(S.mode==="cpu"?"MODALITÀ: VS CPU":"MODALITÀ: 2 GIOCATORI",W/2,440,22,"#aef1ff","center",900,"rgba(0,0,0,.85)");
-  txt("v0.2 • nome provvisorio",W/2,684,17,"rgba(220,235,255,.85)","center",700,"rgba(0,0,0,.8)");
+  ctx.fillStyle="rgba(5,4,10,.42)";ctx.fillRect(0,0,W,H);
+  slash(-30,120,430,"rgba(225,6,27,.75)");slash(W-400,596,430,"rgba(225,6,27,.75)");
+  slash(-30,150,300,"rgba(255,255,255,.5)");slash(W-270,626,300,"rgba(255,255,255,.5)");
+  drawSprite("sciascillo",CHARS[0].anim.idle[Math.floor(S.time*5)%4],292,GROUND,1.58,1,0);
+  drawSprite("bass",CHARS[1].anim.punch[0],640,GROUND,1.62,1,0);
+  drawSprite("zechs",CHARS[2].anim.idle[Math.floor(S.time*5+2)%4],988,GROUND,1.58,-1,0);
+  drawLogo(W/2,178,680);
+  txt("秋葉原 AKIHABARA, TOKYO",W/2,392,27,"#ffffff","center",900,"rgba(0,0,0,.85)");
+  txt("sciascillo  •  Bass  •  Zechs",W/2,430,26,"#ffb3ba","center",900,"rgba(0,0,0,.85)");
+  if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,492,30,"#ffffff","center",900,"#4a050d");
+  txt(S.mode==="cpu"?"MODALITÀ: VS CPU":"MODALITÀ: 2 GIOCATORI",W/2,540,22,"#d7dde8","center",900,"rgba(0,0,0,.85)");
+  txt("v0.3",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function statBar(x,y,label,val,color){
   txt(label,x,y,14,"#cfe0ff","left",800);ctx.fillStyle="rgba(255,255,255,.14)";rr(x+58,y-7,150,14,7);ctx.fill();
@@ -490,39 +509,39 @@ function statBar(x,y,label,val,color){
 function drawSelect(){
   ctx.fillStyle="rgba(5,4,24,.62)";ctx.fillRect(0,0,W,H);
   const who=S.selectStep===0?"GIOCATORE 1":(S.mode==="cpu"?"SCEGLI L'AVVERSARIO CPU":"GIOCATORE 2");
-  txt("SCEGLI IL LOTTATORE",W/2,54,48,"#fff","center",900,"#160a2e");
-  txt(who,W/2,100,25,S.selectStep===0?"#ff8fc0":"#54d8ff","center",900,"rgba(0,0,0,.8)");
+  txt("SCEGLI IL LOTTATORE",W/2,54,48,"#fff","center",900,"#0a0a10");
+  txt(who,W/2,100,25,S.selectStep===0?"#ff5b6a":"#d7dde8","center",900,"rgba(0,0,0,.8)");
   CHARS.forEach((c,i)=>{
     const r=cardRect(i),active=S.cursor===i||S.hover===i;
-    ctx.save();if(active){ctx.shadowColor=S.selectStep===0?"#ff5fa2":"#54d8ff";ctx.shadowBlur=26;}
-    const g=ctx.createLinearGradient(0,r.y,0,r.y+r.h);g.addColorStop(0,"rgba(34,28,82,.94)");g.addColorStop(1,"rgba(12,10,38,.96)");
+    ctx.save();if(active){ctx.shadowColor=S.selectStep===0?"#ff2233":"#d7dde8";ctx.shadowBlur=26;}
+    const g=ctx.createLinearGradient(0,r.y,0,r.y+r.h);g.addColorStop(0,"rgba(28,10,16,.95)");g.addColorStop(1,"rgba(8,8,13,.97)");
     ctx.fillStyle=g;rr(r.x,r.y,r.w,r.h,18);ctx.fill();ctx.shadowBlur=0;
-    ctx.strokeStyle=active?(S.selectStep===0?"#ff5fa2":"#54d8ff"):"#45458a";ctx.lineWidth=active?5:3;rr(r.x,r.y,r.w,r.h,18);ctx.stroke();
+    ctx.strokeStyle=active?(S.selectStep===0?"#ff2233":"#d7dde8"):"#5a1a24";ctx.lineWidth=active?5:3;rr(r.x,r.y,r.w,r.h,18);ctx.stroke();
     ctx.fillStyle=c.accent;rr(r.x,r.y,r.w,54,18);ctx.fill();ctx.fillRect(r.x,r.y+36,r.w,18);
     txt(c.name,r.x+r.w/2,r.y+28,36,"#10101f","center",900);
     const idle=c.anim.idle[Math.floor(S.time*5+i*2)%c.anim.idle.length];
     drawSprite(c.id,idle,r.x+r.w/2,r.y+330,1.42,1,0);
-    txt(c.title,r.x+r.w/2,r.y+356,20,"#ffd94d","center",900);
+    txt(c.title,r.x+r.w/2,r.y+356,20,"#ffffff","center",900);
     txt(c.desc,r.x+r.w/2,r.y+382,15,"#dfe9ff","center",600);
-    statBar(r.x+46,r.y+408,"VEL",c.speed/1.3,"#54d8ff");
-    statBar(r.x+46,r.y+432,"POT",c.power/1.35,"#ff5fa2");
-    if(S.chosen[0]===i)txt("P1",r.x+36,r.y+82,25,"#ff8fc0","center",900,"#000");
-    if(S.chosen[1]===i)txt(S.mode==="cpu"?"CPU":"P2",r.x+r.w-42,r.y+82,25,"#54d8ff","center",900,"#000");
+    statBar(r.x+46,r.y+408,"VEL",c.speed/1.3,"#d7dde8");
+    statBar(r.x+46,r.y+432,"POT",c.power/1.35,"#ff2233");
+    if(S.chosen[0]===i)txt("P1",r.x+36,r.y+82,25,"#ff5b6a","center",900,"#000");
+    if(S.chosen[1]===i)txt(S.mode==="cpu"?"CPU":"P2",r.x+r.w-42,r.y+82,25,"#d7dde8","center",900,"#000");
     ctx.restore();
   });
   txt(S.mode==="cpu"?"Clicca una scheda, oppure A/D + F.  R = avversario casuale":"P1: A/D + F   •   P2: ←/→ + ,   •   oppure clicca le schede",
       W/2,644,20,"#dfe9ff","center",700,"rgba(0,0,0,.85)");
-  txt("Speciali: sciascillo — Palmo d'Urto • Bass — Onda Verde • Zechs — Pugno di Fuoco",W/2,678,17,"#aebadd","center",600,"rgba(0,0,0,.85)");
+  txt("Speciali: sciascillo — Palmo d'Urto • Bass — Onda Verde • Zechs — Pugno di Fuoco",W/2,678,17,"#aab4c4","center",600,"rgba(0,0,0,.85)");
 }
 function drawVersus(){
   ctx.fillStyle="rgba(5,4,24,.38)";ctx.fillRect(0,0,W,H);
   const[a,b]=S.fighters;
-  txt(a.c.name,330,132,62,"#ff8fc0","center",900,"#160a2e");
+  txt(a.c.name,330,132,62,"#ff5b6a","center",900,"#0a0a10");
   txt(a.c.title,330,180,22,"#fff","center",800,"rgba(0,0,0,.8)");
-  txt(b.c.name,950,132,62,"#54d8ff","center",900,"#160a2e");
+  txt(b.c.name,950,132,62,"#d7dde8","center",900,"#0a0a10");
   txt(b.c.title,950,180,22,"#fff","center",800,"rgba(0,0,0,.8)");
   const s=1+Math.sin(S.time*8)*.05;ctx.save();ctx.translate(W/2,320);ctx.scale(s,s);ctx.rotate(-.06);
-  txt("VS",0,0,118,"#ffd94d","center",900,"#7a1030");ctx.restore();
+  txt("VS",0,0,118,"#ff2233","center",900,"#ffffff");ctx.restore();
   txt("STAGE 1 — AKIHABARA, TOKYO",W/2,664,27,"#fff","center",900,"rgba(0,0,0,.85)");
 }
 const BTN_REMATCH={x:W/2-250,y:472,w:230,h:58},BTN_SELECT={x:W/2+20,y:472,w:230,h:58};
@@ -531,13 +550,13 @@ function drawButton(r,label,color){ctx.fillStyle="rgba(10,10,36,.94)";rr(r.x,r.y
 function drawMatchEnd(){
   const w=S.fighters[S.winner];if(!w)return;
   ctx.fillStyle="rgba(5,4,24,.52)";ctx.fillRect(0,0,W,H);
-  ctx.fillStyle="rgba(16,12,48,.96)";rr(W/2-360,150,720,410,24);ctx.fill();
-  ctx.strokeStyle="#ffd94d";ctx.lineWidth=4;rr(W/2-360,150,720,410,24);ctx.stroke();
-  txt(w.c.name+" VINCE!",W/2,226,60,"#ffd94d","center",900,"#7a1030");
+  ctx.fillStyle="rgba(14,8,12,.97)";rr(W/2-360,150,720,410,24);ctx.fill();
+  ctx.strokeStyle="#ff2233";ctx.lineWidth=4;rr(W/2-360,150,720,410,24);ctx.stroke();
+  txt(w.c.name+" VINCE!",W/2,226,60,"#ff2233","center",900,"#ffffff");
   txt("«"+w.c.quote+"»",W/2,302,27,"#fff","center",700);
-  txt("Round vinti: "+S.wins[0]+" — "+S.wins[1]+"   •   Akihabara resta sua, per ora.",W/2,356,20,"#bcd7ff","center",600);
-  txt("Invio = rivincita      Esc/Q = selezione",W/2,420,19,"#aebadd","center",600);
-  drawButton(BTN_REMATCH,"RIVINCITA","#ff5fa2");drawButton(BTN_SELECT,"SELEZIONE","#54d8ff");
+  txt("Round vinti: "+S.wins[0]+" — "+S.wins[1]+"   •   Akihabara resta sua, per ora.",W/2,356,20,"#c9d2e0","center",600);
+  txt("Invio = rivincita      Esc/Q = selezione",W/2,420,19,"#aab4c4","center",600);
+  drawButton(BTN_REMATCH,"RIVINCITA","#ff2233");drawButton(BTN_SELECT,"SELEZIONE","#d7dde8");
 }
 function draw(){
   ctx.save();
@@ -557,7 +576,7 @@ function draw(){
   else if(S.screen==="versus")drawVersus();
   else if(S.screen==="fight"){drawHUD();drawAnnouncement();if(S.phase==="matchEnd")drawMatchEnd();}
   if(S.paused){ctx.fillStyle="rgba(5,4,24,.66)";ctx.fillRect(0,0,W,H);
-    txt("PAUSA",W/2,320,72,"#fff","center",900,"#160a2e");
+    txt("PAUSA",W/2,320,72,"#fff","center",900,"#0a0a10");
     txt("P = riprendi   •   Q = selezione   •   M = audio",W/2,392,23,"#dfe9ff","center",700);}
   ctx.restore();
 }

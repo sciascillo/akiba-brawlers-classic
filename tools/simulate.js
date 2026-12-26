@@ -1,4 +1,4 @@
-// Simulazione headless di Super Mugen Fighter: carica lo script da index.html
+// Simulazione headless di Akiba Brawlers: carica lo script da index.html
 // con DOM/canvas finti e verifica combattimento, CPU, speciali e fine round.
 const fs = require('fs');
 const path = require('path');

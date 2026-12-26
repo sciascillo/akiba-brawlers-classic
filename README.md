@@ -1,15 +1,17 @@
-# 🥊 Super Mugen Fighter — v0.2 Sprite Edition (nome provvisorio)
+# 🥊 Akiba Brawlers — v0.3
 
-**▶ [GIOCA ORA](https://sciascillo.github.io/super-mugen-fighter/)**
+**▶ [GIOCA ORA](https://sciascillo.github.io/akiba-brawlers/)**
 
-![Super Mugen Fighter — Akihabara](anteprima.jpg)
+![Akiba Brawlers](assets/logo.png)
 
-Picchiaduro 2D giocabile nel browser, ispirato ai classici arcade e allo
-spirito personalizzabile di M.U.G.E.N. **Stage 1: Akihabara, Tokyo**, con
-sfondo e sprite dei personaggi forniti da Francesco.
+![Akiba Brawlers — Akihabara](anteprima.jpg)
 
-La v0.1 (roster inventato e disegnato dal codice) è stata scartata: dalla
-v0.2 il gioco è ricominciato dai suoi asset veri.
+Picchiaduro 2D giocabile nel browser. **Stage 1: Akihabara, Tokyo**, con
+sfondo, sprite dei personaggi e logo forniti da Francesco.
+
+Nato come "Super Mugen Fighter" (nome provvisorio), dalla v0.3 il gioco si
+chiama **Akiba Brawlers**, con restyling completo rosso/nero/bianco in stile
+logo.
 
 ## Roster
 
@@ -65,8 +67,7 @@ python3 tools/build.py
 node tools/simulate.js
 ```
 
-Musica chiptune ed effetti sono sintetizzati con WebAudio. Niente codice o
-asset di M.U.G.E.N./Elecbyte: il motore è scritto da zero per questo progetto.
+Musica chiptune ed effetti sono sintetizzati con WebAudio. Il motore è scritto da zero per questo progetto.
 Nota: nello sfondo fornito compaiono insegne reali di Akihabara (es. CLUB
 SEGA); prima di un'eventuale pubblicazione conviene decidere se tenerle o
 sostituirle con insegne inventate.
