@@ -4,7 +4,7 @@
 
 ![Akiba Brawlers](assets/logo.png)
 
-![Akiba Brawlers — Akihabara](anteprima.jpg)
+![Akiba Brawlers — Akihabara](anteprima.jpg?v=2)
 
 Picchiaduro 2D giocabile nel browser. **Stage 1: Akihabara, Tokyo**, con
 sfondo, sprite dei personaggi e logo forniti da Francesco.

@@ -490,16 +490,13 @@ function slash(x,y,w,color){
 }
 function drawTitle(){
   ctx.fillStyle="rgba(5,4,10,.42)";ctx.fillRect(0,0,W,H);
-  slash(-30,120,430,"rgba(225,6,27,.75)");slash(W-400,596,430,"rgba(225,6,27,.75)");
-  slash(-30,150,300,"rgba(255,255,255,.5)");slash(W-270,626,300,"rgba(255,255,255,.5)");
-  drawSprite("sciascillo",CHARS[0].anim.idle[Math.floor(S.time*5)%4],292,GROUND,1.58,1,0);
-  drawSprite("bass",CHARS[1].anim.punch[0],640,GROUND,1.62,1,0);
-  drawSprite("zechs",CHARS[2].anim.idle[Math.floor(S.time*5+2)%4],988,GROUND,1.58,-1,0);
-  drawLogo(W/2,178,680);
-  txt("秋葉原 AKIHABARA, TOKYO",W/2,392,27,"#ffffff","center",900,"rgba(0,0,0,.85)");
-  txt("sciascillo  •  Bass  •  Zechs",W/2,430,26,"#ffb3ba","center",900,"rgba(0,0,0,.85)");
-  if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,492,30,"#ffffff","center",900,"#4a050d");
-  txt(S.mode==="cpu"?"MODALITÀ: VS CPU":"MODALITÀ: 2 GIOCATORI",W/2,540,22,"#d7dde8","center",900,"rgba(0,0,0,.85)");
+  slash(-30,150,430,"rgba(225,6,27,.75)");slash(W-400,566,430,"rgba(225,6,27,.75)");
+  slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
+  drawLogo(W/2,252,840);
+  txt("秋葉原 AKIHABARA, TOKYO",W/2,500,27,"#ffffff","center",900,"rgba(0,0,0,.85)");
+  txt("sciascillo  •  Bass  •  Zechs",W/2,538,26,"#ffb3ba","center",900,"rgba(0,0,0,.85)");
+  if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
+  txt(S.mode==="cpu"?"MODALITÀ: VS CPU":"MODALITÀ: 2 GIOCATORI",W/2,644,22,"#d7dde8","center",900,"rgba(0,0,0,.85)");
   txt("v0.3",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function statBar(x,y,label,val,color){
