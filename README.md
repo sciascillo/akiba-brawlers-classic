@@ -1,4 +1,4 @@
-# 🥊 Akiba Brawlers — v0.4
+# 🥊 Akiba Brawlers — v0.5
 
 **▶ [GIOCA ORA](https://sciascillo.github.io/akiba-brawlers/)**
 
@@ -67,7 +67,7 @@ python3 tools/build.py
 node tools/simulate.js
 ```
 
-Dalla v0.4 suona in loop, dalla schermata start e per tutto il gioco, la canzone fornita da Francesco: «Burro d'aracnidi — Start Song» (`musica.mp3`, ricodificata a 128 kbps senza copertina). Gli effetti sono sintetizzati con WebAudio. Il motore è scritto da zero per questo progetto.
+Dalla v0.4 suona in loop dalla schermata start la canzone fornita da Francesco: «Burro d'aracnidi — Start Song» (`musica.mp3`, ricodificata a 128 kbps senza copertina). Dalla v0.5, dopo la scelta dei personaggi parte a caso il tema di uno dei due lottatori scelti (`tema-sciascillo.mp3`, `tema-bass.mp3`, `tema-zechs.mp3`, annunciati nella schermata VS); tornando alla selezione riprende la Start Song. Gli effetti sono sintetizzati con WebAudio. Il motore è scritto da zero per questo progetto.
 Nota: nello sfondo fornito compaiono insegne reali di Akihabara (es. CLUB
 SEGA); prima di un'eventuale pubblicazione conviene decidere se tenerle o
 sostituirle con insegne inventate.

@@ -33,7 +33,7 @@
 <body>
 <header>
   <img id="logoHead" src="__LOGO_DATA__" alt="Akiba Brawlers">
-  <div class="sub">秋葉原 &nbsp;<b>AKIHABARA, TOKYO</b>&nbsp; • v0.4</div>
+  <div class="sub">秋葉原 &nbsp;<b>AKIHABARA, TOKYO</b>&nbsp; • v0.5</div>
 </header>
 
 <div id="wrap"><canvas id="game" width="1280" height="720"></canvas><div id="scan"></div></div>
@@ -65,7 +65,7 @@
   Accovacciato + pugno/calcio = colpi bassi e spazzata. Puoi colpire anche in salto.
 </div>
 
-<footer>Akiba Brawlers — stage e sprite dei personaggi forniti da Francesco.<br>Motore, animazioni ed effetti creati per questo progetto. Musica: «Burro d'aracnidi — Start Song», fornita da Francesco.</footer>
+<footer>Akiba Brawlers — stage e sprite dei personaggi forniti da Francesco.<br>Motore, animazioni ed effetti creati per questo progetto. Musiche fornite da Francesco: «Burro d'aracnidi — Start Song» e i temi di sciascillo, Bass e Zechs.</footer>
 
 <script>
 "use strict";
@@ -108,9 +108,14 @@ function setKey(code,down){ if(down){ if(!keys.has(code))pressed.add(code); keys
 
 /* ---------- Audio sintetizzato ---------- */
 let AC=null,master=null;
+const THEMES=["tema-sciascillo.mp3","tema-bass.mp3","tema-zechs.mp3"];
 const bgm=(typeof Audio!=="undefined")?new Audio("musica.mp3"):null;
+let currentTrack="musica.mp3";
 if(bgm){bgm.loop=true;bgm.preload="auto";bgm.volume=.55;}
 function startBgm(){ if(!bgm||S.muted)return; try{const p=bgm.play(); if(p&&p.catch)p.catch(()=>{});}catch(e){} }
+function playTrack(src){ if(!bgm)return;
+  if(currentTrack!==src){currentTrack=src;bgm.pause();bgm.src=src;bgm.load();}
+  startBgm(); }
 function audioInit(){ startBgm(); if(AC)return; try{ AC=new (window.AudioContext||window.webkitAudioContext)(); master=AC.createGain(); master.gain.value=S.muted?0:.5; master.connect(AC.destination);}catch(e){} }
 function tone(f,dur,type,vol,slide){ if(!AC||S.muted)return; const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
   o.type=type||"square";o.frequency.setValueAtTime(f,t); if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+dur);
@@ -135,6 +140,8 @@ function makeFighter(charIdx,side){
 }
 function startMatch(p1,p2,mode){
   S.mode=mode||S.mode; S.chosen=[p1,p2]; S.wins=[0,0]; S.round=1; S.winner=-1;
+  const themeChar=S.chosen[Math.random()<.5?0:1];
+  S.themeName=CHARS[themeChar].name; playTrack(THEMES[themeChar]);
   S.screen="versus"; S.phase="versus"; S.phaseT=0;
   S.fighters=[makeFighter(p1,0),makeFighter(p2,1)];
   S.projectiles=[];S.particles=[];S.floaters=[];S.combo=[0,0];
@@ -148,7 +155,7 @@ function startRound(){
   announce("ROUND "+S.round);
 }
 function announce(txt){S.announce=txt;S.announceT=0;}
-function toSelect(){S.screen="select";S.selectStep=0;S.cursor=0;S.chosen=[-1,-1];S.paused=false;}
+function toSelect(){S.screen="select";S.selectStep=0;S.cursor=0;S.chosen=[-1,-1];S.paused=false;S.themeName="";playTrack("musica.mp3");}
 
 const P1MAP={left:"KeyA",right:"KeyD",jump:"KeyW",crouch:"KeyS",punch:"KeyF",kick:"KeyG",special:"KeyH",taunt:"KeyT"};
 const P2MAP={left:"ArrowLeft",right:"ArrowRight",jump:"ArrowUp",crouch:"ArrowDown",punch:"Comma",kick:"Period",special:"Slash",taunt:"KeyL"};
@@ -492,7 +499,7 @@ function drawTitle(){
   txt("sciascillo  •  Bass  •  Zechs",W/2,538,26,"#ffb3ba","center",900,"rgba(0,0,0,.85)");
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
   txt(S.mode==="cpu"?"MODALITÀ: VS CPU":"MODALITÀ: 2 GIOCATORI",W/2,644,22,"#d7dde8","center",900,"rgba(0,0,0,.85)");
-  txt("v0.4",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.5",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function statBar(x,y,label,val,color){
   txt(label,x,y,14,"#cfe0ff","left",800);ctx.fillStyle="rgba(255,255,255,.14)";rr(x+58,y-7,150,14,7);ctx.fill();
@@ -534,6 +541,7 @@ function drawVersus(){
   txt(b.c.title,950,180,22,"#fff","center",800,"rgba(0,0,0,.8)");
   const s=1+Math.sin(S.time*8)*.05;ctx.save();ctx.translate(W/2,320);ctx.scale(s,s);ctx.rotate(-.06);
   txt("VS",0,0,118,"#ff2233","center",900,"#ffffff");ctx.restore();
+  if(S.themeName)txt("♪ TEMA: "+S.themeName.toUpperCase(),W/2,438,26,"#ffb3ba","center",900,"rgba(0,0,0,.85)");
   txt("STAGE 1 — AKIHABARA, TOKYO",W/2,664,27,"#fff","center",900,"rgba(0,0,0,.85)");
 }
 const BTN_REMATCH={x:W/2-250,y:472,w:230,h:58},BTN_SELECT={x:W/2+20,y:472,w:230,h:58};
