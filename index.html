@@ -564,7 +564,7 @@ function drawHUD(){
   ctx.fillStyle="rgba(5,5,20,.88)";rr(W/2-48,24,96,64,12);ctx.fill();
   ctx.strokeStyle="#ffffff";ctx.lineWidth=3;rr(W/2-48,24,96,64,12);ctx.stroke();
   txt(String(Math.max(0,Math.ceil(S.timer))),W/2,58,42,S.timer<=10?"#ff2233":"#fff","center",900);
-  txt("AKIHABARA • TOKYO",W/2,H-24,15,"rgba(220,235,255,.9)","center",800,"rgba(0,0,0,.75)");
+  txt((currentStage().name+" • "+currentStage().sub).toUpperCase(),W/2,H-24,15,"rgba(220,235,255,.9)","center",800,"rgba(0,0,0,.75)");
 }
 function drawAnnouncement(){
   if(!S.announce)return;
