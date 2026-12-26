@@ -33,7 +33,7 @@
 <body>
 <header>
   <img id="logoHead" src="__LOGO_DATA__" alt="Akiba Brawlers">
-  <div class="sub">秋葉原 &nbsp;<b>AKIHABARA, TOKYO</b>&nbsp; • v0.3</div>
+  <div class="sub">秋葉原 &nbsp;<b>AKIHABARA, TOKYO</b>&nbsp; • v0.4</div>
 </header>
 
 <div id="wrap"><canvas id="game" width="1280" height="720"></canvas><div id="scan"></div></div>
@@ -65,7 +65,7 @@
   Accovacciato + pugno/calcio = colpi bassi e spazzata. Puoi colpire anche in salto.
 </div>
 
-<footer>Akiba Brawlers — stage e sprite dei personaggi forniti da Francesco.<br>Motore, animazioni, musica ed effetti creati per questo progetto.</footer>
+<footer>Akiba Brawlers — stage e sprite dei personaggi forniti da Francesco.<br>Motore, animazioni ed effetti creati per questo progetto. Musica: «Burro d'aracnidi — Start Song», fornita da Francesco.</footer>
 
 <script>
 "use strict";
@@ -108,7 +108,10 @@ function setKey(code,down){ if(down){ if(!keys.has(code))pressed.add(code); keys
 
 /* ---------- Audio sintetizzato ---------- */
 let AC=null,master=null;
-function audioInit(){ if(AC)return; try{ AC=new (window.AudioContext||window.webkitAudioContext)(); master=AC.createGain(); master.gain.value=S.muted?0:.5; master.connect(AC.destination);}catch(e){} }
+const bgm=(typeof Audio!=="undefined")?new Audio("musica.mp3"):null;
+if(bgm){bgm.loop=true;bgm.preload="auto";bgm.volume=.55;}
+function startBgm(){ if(!bgm||S.muted)return; try{const p=bgm.play(); if(p&&p.catch)p.catch(()=>{});}catch(e){} }
+function audioInit(){ startBgm(); if(AC)return; try{ AC=new (window.AudioContext||window.webkitAudioContext)(); master=AC.createGain(); master.gain.value=S.muted?0:.5; master.connect(AC.destination);}catch(e){} }
 function tone(f,dur,type,vol,slide){ if(!AC||S.muted)return; const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
   o.type=type||"square";o.frequency.setValueAtTime(f,t); if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+dur);
   g.gain.setValueAtTime(vol||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.02); }
@@ -121,14 +124,6 @@ const sfx={swing:()=>noise(.08,.05),hit:()=>{noise(.12,.22);tone(140,.12,"triang
   jump:()=>tone(300,.16,"square",.06,260),special:()=>{tone(660,.25,"sawtooth",.09,520);},
   ko:()=>{noise(.5,.3);tone(70,.6,"triangle",.3,-35);},select:()=>tone(880,.09,"square",.09,220),
   confirm:()=>{tone(660,.09,"square",.1);setTimeout(()=>tone(990,.14,"square",.1),80);}};
-function musicTick(dt){ if(!AC||S.muted||!S.started)return; S.musicT-=dt; if(S.musicT>0)return; S.musicT=.205;
-  const bass=[110,0,110,0,131,0,110,0,98,0,98,0,147,0,131,0];
-  const lead=[440,0,523,659,0,587,523,0,440,0,523,659,784,0,659,587];
-  const i=S.musicStep%16; S.musicStep++;
-  if(bass[i])tone(bass[i],.18,"triangle",.11);
-  if(lead[i]&&S.screen==="fight")tone(lead[i],.16,"square",.035);
-  if(i%4===2)noise(.03,.018);
-}
 
 /* ---------- Lottatori ---------- */
 function makeFighter(charIdx,side){
@@ -497,7 +492,7 @@ function drawTitle(){
   txt("sciascillo  •  Bass  •  Zechs",W/2,538,26,"#ffb3ba","center",900,"rgba(0,0,0,.85)");
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
   txt(S.mode==="cpu"?"MODALITÀ: VS CPU":"MODALITÀ: 2 GIOCATORI",W/2,644,22,"#d7dde8","center",900,"rgba(0,0,0,.85)");
-  txt("v0.3",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.4",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function statBar(x,y,label,val,color){
   txt(label,x,y,14,"#cfe0ff","left",800);ctx.fillStyle="rgba(255,255,255,.14)";rr(x+58,y-7,150,14,7);ctx.fill();
@@ -595,7 +590,6 @@ function step(dtReal){
   if(S.hitstop>0){S.hitstop-=dtReal;dt*=.07;}
   if(S.slow>0){S.slow-=dtReal;dt*=.38;}
   S.time+=dt;S.announceT+=dt;S.shake=Math.max(0,S.shake-dtReal*34);
-  musicTick(dtReal);
   S.particles.forEach(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=520*dt;});
   S.particles=S.particles.filter(p=>p.t<p.life);
   S.floaters.forEach(f=>f.t+=dt);S.floaters=S.floaters.filter(f=>f.t<1.15);
@@ -651,7 +645,9 @@ const btnCpu=document.getElementById('modeCpu'),btn2p=document.getElementById('m
 function setMode(m){S.mode=m;btnCpu.classList.toggle('on',m==="cpu");btn2p.classList.toggle('on',m==="2p");
   if(S.screen==="fight"||S.screen==="versus")toSelect();}
 function toggleMute(){S.muted=!S.muted;btnSound.textContent="AUDIO: "+(S.muted?"OFF":"ON");
-  if(master)master.gain.value=S.muted?0:.5;}
+  if(master)master.gain.value=S.muted?0:.5;
+  if(bgm)bgm.muted=S.muted;
+  if(!S.muted)startBgm();}
 btnCpu.addEventListener('click',()=>{audioInit();setMode("cpu");});
 btn2p.addEventListener('click',()=>{audioInit();setMode("2p");});
 btnSound.addEventListener('click',()=>{audioInit();toggleMute();});
@@ -688,7 +684,7 @@ document.querySelectorAll('.tbtn').forEach(b=>{
 let lastTs=0;
 function loop(ts){const dt=lastTs?(ts-lastTs)/1000:.016;lastTs=ts;step(dt);draw();
   if(typeof requestAnimationFrame==="function")requestAnimationFrame(loop);}
-draw();
+draw();startBgm();
 if(typeof requestAnimationFrame==="function")requestAnimationFrame(loop);
 window.SMF={S,CHARS,startMatch,startRound,toSelect,step,draw,setKey,chooseChar,frameFor};
 </script>
