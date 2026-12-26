@@ -75,7 +75,7 @@ steps(40);
 S.fighters[0].x = 300; S.fighters[1].x = 820; S.fighters[1].vx = 0; S.fighters[1].hurtT = 0;
 S.fighters[0].energy = 80;
 const hpBeforeSpecial = S.fighters[1].hp;
-press('KeyH'); steps(70);
+press('KeyH'); steps(150);
 check('speciale colpisce a distanza', S.fighters[1].hp < hpBeforeSpecial);
 check('energia consumata', S.fighters[0].energy < 80);
 
@@ -135,19 +135,14 @@ SMF.draw();
 check('draw() menu livelli senza errori', true);
 SMF.chooseStage(0);
 check('scelto Akihabara si va al versus', S.screen === 'versus' && S.stageIdx === 0 && SMF.STAGES[0].id === 'akihabara');
-// 10) Raggio di Bass "Non indugiamo oltre": colpisce in piedi, manca accovacciato
-SMF.startMatch(1, 0, '2p'); steps(240);
-S.fighters[0].x = 340; S.fighters[1].x = 900; S.fighters[0].energy = 100;
-let hpB = S.fighters[1].hp;
-SMF.setKey('KeyH', true); steps(50); SMF.setKey('KeyH', false);
-check('raggio Bass colpisce a distanza', S.fighters[1].hp < hpB);
-steps(120);
-S.fighters[0].x = 340; S.fighters[1].x = 900; S.fighters[0].energy = 100;
-hpB = S.fighters[1].hp;
-SMF.setKey('ArrowDown', true);
-SMF.setKey('KeyH', true); steps(3); SMF.setKey('KeyH', false);
-steps(47); SMF.setKey('ArrowDown', false);
-check('raggio Bass manca chi si accovaccia', S.fighters[1].hp === hpB);
+// 10) Speciali nuove: Emil (Bass), Zaku (Zechs), cartucce (sciascillo)
+for (const ci of [1, 2, 0]) {
+  SMF.startMatch(ci, (ci + 1) % 3, '2p'); steps(240);
+  S.fighters[0].x = 340; S.fighters[1].x = 860; S.fighters[0].energy = 100;
+  const hp0 = S.fighters[1].hp;
+  SMF.setKey('KeyH', true); steps(90); SMF.setKey('KeyH', false);
+  check('speciale ' + SMF.CHARS[ci].name + ' colpisce', S.fighters[1].hp < hp0);
+}
 // 11) CPU vs CPU: combattono da sole
 SMF.startMatch(0, 2, 'cpucpu'); steps(60 * 12);
 check('CPU vs CPU combatte da sola', S.fighters[0].hp < SMF.CHARS[0].maxHp || S.fighters[1].hp < SMF.CHARS[2].maxHp || S.wins[0] + S.wins[1] > 0);
