@@ -128,6 +128,13 @@ for (let ci = 0; ci < 3; ci++) {
   f.attack = null; f.ko = true; if (!Number.isInteger(SMF.frameFor(f))) framesOk = false;
 }
 check('frame sprite validi per sciascillo/Bass/Zechs', framesOk);
+// 9) Menu scelta livello: personaggi -> stage -> versus
+SMF.toSelect(); SMF.chooseChar(0); SMF.chooseChar(1);
+check('dopo i personaggi si sceglie il livello', S.screen === 'stage');
+SMF.draw();
+check('draw() menu livelli senza errori', true);
+SMF.chooseStage(0);
+check('scelto Akihabara si va al versus', S.screen === 'versus' && S.stageIdx === 0 && SMF.STAGES[0].id === 'akihabara');
 SMF.draw();
 check('draw() senza errori', true);
 
