@@ -5,5 +5,26 @@
     "sub": "秋葉原 • TOKYO",
     "desc": "Neon, insegne e cavalcavia.",
     "file": "assets/stages/akihabara.jpg"
+  },
+  {
+    "id": "sensoji-asakusa",
+    "name": "Tempio Sensoji",
+    "sub": "浅草 • ASAKUSA, TOKYO",
+    "desc": "Il tempio al tramonto, tra i ciliegi.",
+    "file": "assets/stages/sensoji-asakusa.jpg"
+  },
+  {
+    "id": "dotonbori-ponte",
+    "name": "Dotonbori Ponte",
+    "sub": "道頓堀 • OSAKA",
+    "desc": "Il canale e le insegne di Osaka.",
+    "file": "assets/stages/dotonbori-ponte.jpg"
+  },
+  {
+    "id": "kabukicho-gate",
+    "name": "Kabukicho Gate",
+    "sub": "歌舞伎町 • SHINJUKU, TOKYO",
+    "desc": "Sotto l'arco rosso di Kabukicho.",
+    "file": "assets/stages/kabukicho-gate.jpg"
   }
 ]

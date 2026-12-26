@@ -64,7 +64,6 @@
 <body>
 <header>
   <img id="logoHead" src="__LOGO_DATA__" alt="Akiba Brawlers">
-  <div class="sub">秋葉原 &nbsp;<b>AKIHABARA, TOKYO</b>&nbsp; • v0.8</div>
 </header>
 
 <div id="wrap"><canvas id="game" width="1280" height="720"></canvas><div id="scan"></div>
@@ -595,11 +594,10 @@ function drawTitle(){
   slash(-30,150,430,"rgba(225,6,27,.75)");slash(W-400,566,430,"rgba(225,6,27,.75)");
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
-  txt("秋葉原 AKIHABARA, TOKYO",W/2,500,27,"#ffffff","center",900,"rgba(0,0,0,.85)");
   txt("sciascillo  •  Bass  •  Zechs",W/2,538,26,"#ffb3ba","center",900,"rgba(0,0,0,.85)");
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
   txt(S.mode==="cpu"?"MODALITÀ: VS CPU":(S.mode==="cpucpu"?"MODALITÀ: CPU VS CPU":"MODALITÀ: 2 GIOCATORI"),W/2,644,22,"#d7dde8","center",900,"rgba(0,0,0,.85)");
-  txt("v0.8",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.9",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function statBar(x,y,label,val,color){
   txt(label,x,y,14,"#cfe0ff","left",800);ctx.fillStyle="rgba(255,255,255,.14)";rr(x+58,y-7,150,14,7);ctx.fill();
