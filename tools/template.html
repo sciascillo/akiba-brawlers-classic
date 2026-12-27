@@ -407,23 +407,23 @@ function updateFighter(f,opp,inp,dt){
           // Renault FT: carro della Prima guerra mondiale che avanza e spara
           S.projectiles.push({kind:"tank",img:SPEC["renault-ft"],size:210,
             x:f.x-f.facing*240,y:GROUND-105,vx:f.facing*430,vy:0,owner:f.side,
-            color:"#ffb020",t:0,dmg:12,spin:0,shots:0,shotT:.35});
+            color:"#ffb020",t:0,dmg:2,spin:0,shots:0,shotT:.35});
           floater(f.x+f.facing*200,f.y-390,"RENAULT FT!","#ffb020");
           S.shake=Math.max(S.shake,7);sfx.beam();
         }else if(f.c.id==="zechs"){
           // La cometa rossa: enorme testa di Zaku di Char
           S.projectiles.push({kind:"zaku",img:SPEC.zaku,size:300,x:f.x+f.facing*150,y:f.y-250,
-            vx:f.facing*760,vy:26,owner:f.side,color:"#ff2233",t:0,dmg:18,spin:0});
+            vx:f.facing*620,vy:26,owner:f.side,color:"#ff2233",t:0,dmg:15,spin:0});
           floater(f.x+f.facing*210,f.y-390,"LA COMETA ROSSA","#ff5b6a");
           S.shake=Math.max(S.shake,8);sfx.beam();
           sparks(f.x+f.facing*150,f.y-250,"#ff2233",26,520);
         }else{
-          // Restauro del retrogame: pioggia di cartucce
+          // Restauro del retrogame: giochi veloci e diretti in linea retta
           for(let i=0;i<6;i++){
             S.projectiles.push({kind:"cart",img:SPEC["cart-"+i],size:104,
-              x:f.x+f.facing*(90+i*16),y:f.y-300-i*8,
-              vx:f.facing*(430+i*46),vy:-430-i*36,grav:1250,delay:i*.11,
-              owner:f.side,color:"#ffd21f",t:0,dmg:3,spin:f.facing*(5+i)});
+              x:f.x+f.facing*120,y:f.y-215,
+              vx:f.facing*980,vy:0,delay:i*.09,
+              owner:f.side,color:"#ffd21f",t:0,dmg:3,spin:f.facing*9});
           }
           floater(f.x+f.facing*190,f.y-380,"RESTAURO DEL RETROGAME","#ffd21f");
           sfx.special();
@@ -466,7 +466,7 @@ function updateProjectiles(dt){
   for(const p of S.projectiles){
     if(p.delay>0){p.delay-=dt;continue;}
     p.t+=dt;p.x+=p.vx*dt;
-    if(p.kind==="tank"&&p.shots<3){
+    if(p.kind==="tank"&&p.shots<1){
       p.shotT-=dt;
       if(p.shotT<=0){p.shotT=.42;p.shots++;
         S.projectiles.push({kind:"shell",size:44,x:p.x+Math.sign(p.vx)*190,y:p.y-52,
@@ -982,7 +982,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.53",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.54",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
