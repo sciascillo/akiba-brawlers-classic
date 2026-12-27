@@ -135,11 +135,11 @@ const majimaImg=new Image();majimaImg.src="assets/stages/kabukicho-majima.png";
 function drawKabukicho(){
   // Majima e Kiryu litigano in fondo alla strada
   const fr=Math.floor(S.time*6);
-  if(kiryuImg.complete&&kiryuImg.naturalWidth){const n=17;ctx.drawImage(kiryuImg,(fr%n)*84,0,84,100,610,485,42,50);}
-  if(majimaImg.complete&&majimaImg.naturalWidth){const n=24;ctx.drawImage(majimaImg,((fr+8)%n)*84,0,84,100,650,485,42,50);}
+  if(kiryuImg.complete&&kiryuImg.naturalWidth){const n=17;ctx.drawImage(kiryuImg,(fr%n)*84,0,84,100,610,466,42,40);}
+  if(majimaImg.complete&&majimaImg.naturalWidth){const n=24;ctx.drawImage(majimaImg,((fr+8)%n)*84,0,84,100,650,466,42,40);}
   // sei spettatori, tre per lato delle strisce, destra specchiata verso il centro
   if(!npcImg.complete||!npcImg.naturalWidth)return;
-  const spots=[[93,440],[173,420],[293,400],[880,400],[1000,420],[1080,440]];
+  const spots=[[93,598],[173,578],[293,558],[880,558],[1000,578],[1080,598]];
   for(let i=0;i<6;i++){
     const pose=Math.floor(S.time*1.2+i)%3;
     ctx.save();ctx.translate(spots[i][0],spots[i][1]);
@@ -1031,7 +1031,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.63",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.64",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
