@@ -746,19 +746,19 @@ function drawTitle(){
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
   txt(S.mode==="cpu"?"MODALITÀ: VS CPU":(S.mode==="cpucpu"?"MODALITÀ: CPU VS CPU":"MODALITÀ: 2 GIOCATORI"),W/2,644,22,"#d7dde8","center",900,"rgba(0,0,0,.85)");
-  txt("v0.22",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.23",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function statBar(x,y,label,val,color){
   txt(label,x,y,14,"#cfe0ff","left",800);ctx.fillStyle="rgba(255,255,255,.14)";rr(x+58,y-7,150,14,7);ctx.fill();
   ctx.fillStyle=color;rr(x+58,y-7,150*clamp(val,0,1),14,7);ctx.fill();
 }
-function drawPortraitCover(por,x,y,w,h,flip){
-  const sc=Math.max(w/por.naturalWidth,h/por.naturalHeight);
+function drawPortraitCover(por,x,y,w,h,flip,zoom){
+  const sc=Math.max(w/por.naturalWidth,h/por.naturalHeight)*(zoom||1);
   const dw=por.naturalWidth*sc,dh=por.naturalHeight*sc;
   ctx.save();rr(x,y,w,h,16);ctx.clip();
   ctx.fillStyle="#17102e";ctx.fillRect(x,y,w,h);
   if(flip){ctx.translate(x+w/2,0);ctx.scale(-1,1);ctx.translate(-(x+w/2),0);}
-  ctx.drawImage(por,x+w/2-dw/2,y,dw,dh);
+  ctx.drawImage(por,x+w/2-dw/2,y-(zoom?dh*.14:0),dw,dh);
   const vg=ctx.createLinearGradient(0,y+h-90,0,y+h);
   vg.addColorStop(0,"rgba(5,4,18,0)");vg.addColorStop(1,"rgba(5,4,18,.55)");
   ctx.fillStyle=vg;ctx.fillRect(x,y,w,h);
@@ -794,7 +794,7 @@ function drawSelect(){
     ctx.fillStyle="rgba(8,6,26,.92)";rr(r.x,r.y,r.w,r.h,12);ctx.fill();
     if(i<CHARS.length){
       const c=CHARS[i],por=PORTRAITS[c.id];
-      if(por&&por.complete&&por.naturalWidth)drawPortraitCover(por,r.x+3,r.y+3,r.w-6,r.h-6,false);
+      if(por&&por.complete&&por.naturalWidth)drawPortraitCover(por,r.x+3,r.y+3,r.w-6,r.h-6,false,c.id==="momo"?1.55:1);
       if(S.chosen[0]===i)txt(S.mode==="cpucpu"?"CPU1":"P1",r.x+26,r.y+18,15,"#ff5b6a","center",900,"#000");
       if(S.chosen[1]===i)txt(S.mode==="2p"?"P2":"CPU",r.x+r.w-26,r.y+18,15,"#d7dde8","center",900,"#000");
     }else{
