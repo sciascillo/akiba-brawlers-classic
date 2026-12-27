@@ -129,6 +129,8 @@ const sprMirrorImg=new Image(); sprMirrorImg.src="__SPRITES_MIRROR_DATA__";
 const ATLAS_MIRROR=__ATLAS_MIRROR_JSON__;
 const PORTRAITS={},EYES={};
 const maidImg=new Image();maidImg.src="assets/maids.png";
+const ANNUNCI={};
+["round1","round2","round3","fight","ko","tempo"].forEach(n=>{const im=new Image();im.src="assets/annunci/"+n+".png";ANNUNCI[n]=im;});
 const MAIDS=[[9, 0, 121, 210], [154, 0, 111, 210], [302, 0, 95, 210], [446, 0, 88, 210], [590, 0, 79, 210], [704, 0, 132, 210], [846, 0, 128, 210], [0, 214, 140, 206], [162, 210, 97, 210], [280, 217, 140, 203], [421, 210, 139, 210], [578, 210, 104, 210], [726, 210, 88, 210], [864, 210, 91, 210], [9, 420, 122, 210], [142, 420, 136, 210], [290, 420, 118, 210], [421, 420, 138, 210], [565, 420, 130, 210], [713, 420, 114, 210], [846, 420, 127, 210], [21, 630, 97, 210], [154, 630, 111, 210], [301, 630, 98, 210], [446, 630, 88, 210], [564, 630, 132, 210], [710, 630, 120, 210], [844, 630, 132, 210]];
 const SPEC={};
 ["zaku","emil","renault-ft","cart-0","cart-1","cart-2","cart-3","cart-4","cart-5"].forEach(id=>{
@@ -837,10 +839,23 @@ function drawHUD(){
 }
 function drawAnnouncement(){
   if(!S.announce)return;
-  const t=S.announceT,scale=t<.18?.5+t/.18*.62:1.12-Math.min(.12,(t-.18)*.2);
-  ctx.save();ctx.translate(W/2,300);ctx.scale(scale,scale);ctx.rotate(-.035);
-  const col=S.announce==="K.O.!"?"#ff2e4d":(S.announce==="FIGHT!"?"#ffffff":"#ffffff");
-  txt(S.announce,0,0,S.announce.length>7?76:104,col,"center",900,"#0a0a10");
+  const t=S.announceT;
+  const key=S.announce==="ROUND 1"?"round1":S.announce==="ROUND 2"?"round2":S.announce==="ROUND 3"?"round3":
+    S.announce==="FIGHT!"?"fight":S.announce==="K.O.!"?"ko":S.announce==="TEMPO!"?"tempo":null;
+  const img=key?ANNUNCI[key]:null;
+  // entrata a scatto con overshoot, poi assestamento e leggera pulsazione
+  let scale;
+  if(t<.16)scale=.35+(t/.16)*.85;
+  else if(t<.30)scale=1.20-((t-.16)/.14)*.20;
+  else scale=1+Math.sin(t*9)*.018;
+  ctx.save();ctx.translate(W/2,300);ctx.scale(scale,scale);ctx.rotate(-.02);
+  if(img&&img.complete&&img.naturalWidth){
+    const w=key==="ko"?640:860,h=w*img.naturalHeight/img.naturalWidth;
+    ctx.shadowColor="rgba(225,6,27,.65)";ctx.shadowBlur=42;
+    ctx.drawImage(img,-w/2,-h/2,w,h);
+  }else{
+    txt(S.announce,0,0,S.announce.length>7?76:104,"#ffffff","center",900,"#0a0a10");
+  }
   ctx.restore();
 }
 function cardRect(i){return{x:476+(i%3)*112,y:124+Math.floor(i/3)*112,w:104,h:104};}
@@ -864,7 +879,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.32",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.33",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
