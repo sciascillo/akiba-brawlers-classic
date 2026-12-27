@@ -591,29 +591,35 @@ function drawTitleBackground(){
      drawStageLayer(st,(W-bw)/2+pan,(H-bh)/2,bw,bh,-pan*.55);ctx.restore();}}
   drawStageLights(STAGES[titleBg.idx].id);
 }
-const ODAIBA_FRAMES=[0,1,2,3,4].map(i=>{const im=new Image();im.src="assets/stages/odaiba-"+i+".jpg";return im;});
+const ODAIBA_ANIM=Array.from({length:49},(_,i)=>{const im=new Image();im.src="assets/stages/odaiba-anim/"+String(i).padStart(3,"0")+".jpg";return im;});
+const ODAIBA_CROWD=(()=>{const im=new Image();im.src="assets/stages/odaiba-folla.png";return im;})();
 function drawOdaiba(bx,by,bw,bh){
-  // Gundam sempre presente: chiuso -> si apre illuminandosi -> forma finale -> si richiude
-  const cyc=S.time%19;
-  const phases=[[0,6,2],[6,10,3],[10,16,4],[16,19,2]];
-  let cur=phases[0];for(const p of phases)if(cyc>=p[0]&&cyc<p[1])cur=p;
-  const idx=phases.indexOf(cur),prev=phases[(idx+phases.length-1)%phases.length];
-  const fade=clamp((cyc-cur[0])/1.4,0,1);
-  const drawF=(f,a)=>{const im=ODAIBA_FRAMES[f];if(im.complete&&im.naturalWidth){ctx.save();ctx.globalAlpha=a;ctx.drawImage(im,bx,by,bw,bh);ctx.restore();}};
-  drawF(prev[2],1);drawF(cur[2],fade);
-  // illuminazione a ogni trasformazione
-  const since=cyc-cur[0],burst=Math.max(0,1-since/2.2);
-  if(cur[2]>=3||burst>0){
-    const pulse=.4+.3*Math.sin(S.time*4.2)+burst*.9;
-    const col=cur[2]===2?"255,190,90":"255,60,50";
-    ctx.save();ctx.globalCompositeOperation="screen";
-    const g=ctx.createRadialGradient(W/2,320,10,W/2,320,350);
-    g.addColorStop(0,"rgba("+col+","+(.5*pulse)+")");
-    g.addColorStop(.5,"rgba("+col+","+(.2*pulse)+")");
-    g.addColorStop(1,"rgba("+col+",0)");
-    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-    if(burst>0){ctx.fillStyle="rgba(255,240,220,"+(.32*burst)+")";ctx.fillRect(0,0,W,H);}
-    ctx.restore();
+  const cyc=S.time%27;
+  let idx,crowdA=0,flash=0;
+  if(cyc<3){idx=0;}
+  else if(cyc<11){idx=Math.min(48,Math.floor((cyc-3)/8*49));crowdA=(cyc-3)/8;flash=1;}
+  else if(cyc<19){idx=48;crowdA=1;flash=1;}
+  else if(cyc<24){idx=Math.max(0,48-Math.floor((cyc-19)/5*49));crowdA=1-(cyc-19)/5;}
+  else{idx=0;}
+  const im=ODAIBA_ANIM[idx];
+  if(im.complete&&im.naturalWidth)ctx.drawImage(im,bx,by,bw,bh);
+  if(crowdA>0&&ODAIBA_CROWD.complete&&ODAIBA_CROWD.naturalWidth){
+    const cw=bw*.62,ch=cw*ODAIBA_CROWD.naturalHeight/ODAIBA_CROWD.naturalWidth;
+    if(flash){ // flash fotografici tra folla e sfondo
+      ctx.save();ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=2;
+      for(let i=0;i<16;i++){
+        const seed=Math.floor(S.time*7)*31+i*97;
+        if((seed*2654435761>>>0)%100<34){
+          const x=W*.22+(seed*73)%(W*.56),y=H*.88-15-((seed*41)%Math.max(40,ch-20)),r=7+((seed*13)%12);
+          ctx.beginPath();ctx.moveTo(x-r*1.6,y);ctx.lineTo(x+r*1.6,y);
+          ctx.moveTo(x,y-r*1.6);ctx.lineTo(x,y+r*1.6);ctx.stroke();
+          ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(x,y,2.5,0,7);ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+    ctx.save();ctx.globalAlpha=crowdA;
+    ctx.drawImage(ODAIBA_CROWD,(W-cw)/2,H*.88-ch,cw,ch);ctx.restore();
   }
 }
 function drawOdaibaForeground(){
@@ -796,7 +802,7 @@ function drawBackground(){
       const mid=S.fighters.length===2?(S.fighters[0].x+S.fighters[1].x)/2:W/2;
       const target=clamp((mid-W/2)*.06,-(bw-W)/2,(bw-W)/2);
       S.cam=lerp(S.cam,target,.06);
-      if(stage.id==="akihabara")drawAkihabara((W-bw)/2-S.cam,H-bh-58,bw,bh);else if(stage.id==="odaiba"){const ow=W*1.38,oh=ow*img.naturalHeight/img.naturalWidth;drawOdaiba((W-ow)/2-S.cam,662-oh*.94,ow,oh);}else ctx.drawImage(img,(W-bw)/2-S.cam,H-bh-58,bw,bh);
+      if(stage.id==="akihabara")drawAkihabara((W-bw)/2-S.cam,H-bh-58,bw,bh);else if(stage.id==="odaiba"){drawOdaiba((W-bw)/2-S.cam,H-bh-58,bw,bh);}else ctx.drawImage(img,(W-bw)/2-S.cam,H-bh-58,bw,bh);
       drawStageLayer(stage,(W-bw)/2,H-bh-58,bw,bh,-S.cam*.35);
       // raccordo morbido col cielo sopra la scena
       const fade=ctx.createLinearGradient(0,H-bh-58,0,H-bh+32);
@@ -974,7 +980,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.51",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.52",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
@@ -1196,7 +1202,7 @@ function draw(){
   drawBackground();
   if(S.screen==="fight"||S.screen==="versus"){
     S.fighters.forEach(f=>drawFighter(f,S.screen==="versus"?1.06:1));
-    if(currentStage().id==="odaiba")drawOdaibaForeground();
+    
     S.projectiles.forEach(drawProjectile);
     S.beams.forEach(drawBeam);
   }

@@ -1,4 +1,4 @@
-# 🥊 Akiba Brawlers — v0.51
+# 🥊 Akiba Brawlers — v0.52
 
 **▶ [GIOCA ORA](https://sciascillo.github.io/akiba-brawlers/)**
 
