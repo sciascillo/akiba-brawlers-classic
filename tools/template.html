@@ -357,6 +357,8 @@ function applyHit(att,def,dmg,kind,hitX,hitY){
   def.hp=Math.max(0,def.hp-real);
   if(kind==="lettera"){def.confuseT=3;floater(def.x,def.y-360,"CONFUSO!","#d18cff");}
   def.hurtT=(kind==="kick"||kind==="sweep")?.42:(kind==="special"?.44:.3);
+  def.dmgWindow=(def.dmgWindow||0)+real;
+  if(def.hp>0&&(real>=15||def.dmgWindow>=34)){def.dizzyT=1.6;def.dmgWindow=0;floater(def.x,def.y-380,"STORDITO!","#ffd21f");}
   def.attack=null;def.tauntT=0;def.flash=.13;
   def.vx=away*((kind==="kick"||kind==="sweep")?460:(kind==="special"?420:300));
   if(kind==="kick"&&def.y>=GROUND-1)def.vy=-300;
@@ -412,6 +414,7 @@ function updateFighter(f,opp,inp,dt){
 
   if(S.phase==="fight"&&!f.ko){
     if(f.confuseT>0)f.confuseT-=dt;
+    if(f.dizzyT>0){f.dizzyT-=dt;f.hurtT=Math.max(f.hurtT,.1);}
     if(f.hurtT>0){f.hurtT-=dt;}
     else if(f.attack){
       f.attackT+=dt;const a=ATK[f.attack];
@@ -914,7 +917,7 @@ function drawFighter(f,scaleMul){
     ctx.save();ctx.strokeStyle="rgba(84,216,255,.9)";ctx.lineWidth=6;ctx.shadowColor="#d7dde8";ctx.shadowBlur=16;
     ctx.beginPath();ctx.arc(f.x+f.facing*26,f.y-190,104,f.facing>0?-.95:.95+Math.PI,f.facing>0?.95:Math.PI-.95,f.facing<0);ctx.stroke();ctx.restore();
   }
-  if(f.ko){for(let i=0;i<3;i++){const a=S.time*3+i*2.1;txt("★",f.x-f.facing*130+Math.cos(a)*46,f.y-118+Math.sin(a)*10,24,"#ffd21f");}}
+  if(f.dizzyT>0&&!f.ko){for(let i=0;i<3;i++){const a=S.time*4+i*2.1;txt("★",f.x+Math.cos(a)*52,f.y-352+Math.sin(a)*10,26,"#ffd21f");}}
 }
 function drawProjectile(p){
   if(p.delay>0)return;
@@ -1008,7 +1011,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.58",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.59",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
