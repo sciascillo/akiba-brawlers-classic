@@ -106,7 +106,8 @@
 <div id="help">
   <b>Giocatore 1:</b> A/D muoviti • W salto • S accovacciato • F pugno • G calcio • H speciale (25 energia) • T provocazione • tieni <b>indietro</b> per parare<br>
   <b>Giocatore 2:</b> ←/→ muoviti • ↑ salto • ↓ accovacciato • , pugno • . calcio • / speciale • L provocazione &nbsp;|&nbsp; <b>P</b> pausa • <b>M</b> audio • <b>Q</b> selezione<br>
-  Accovacciato + pugno/calcio = colpi bassi e spazzata. Puoi colpire anche in salto.
+  Accovacciato + pugno/calcio = colpi bassi e spazzata. Puoi colpire anche in salto.<br>
+  <b>Combo</b> (continuano solo se colpisci): F→F→G • F→F→F • F→G • G→F • S+F→S+F→S+G • S+F→F→G • F→F→H / G→H speciale • calcio in salto→F→G • avanti+G calcio in avanzamento. Per il P2: , / . / / al posto di F/G/H.
 </div>
 
 <footer>Akiba Brawlers — stage e sprite dei personaggi forniti da Francesco.<br>Motore, animazioni ed effetti creati per questo progetto. Musiche fornite da Francesco: «Burro d'aracnidi — Start Song», «Select Your Challenger» e i temi dei lottatori.</footer>
@@ -253,7 +254,8 @@ function makeFighter(charIdx,side){
   const c=CHARS[charIdx];
   return {charIdx,c,side,x:side===0?340:940,y:GROUND,vx:0,vy:0,facing:side===0?1:-1,
     hp:c.maxHp,energy:45,state:"idle",attack:null,attackT:0,hitDone:false,spawned:false,
-    hurtT:0,blockT:0,blocking:false,crouch:false,walkPhase:0,ko:false,winPose:false,tauntT:0,
+    hurtT:0,blockT:0,blocking:false,blockPose:false,blockStunT:0,crouch:false,walkPhase:0,ko:false,winPose:false,tauntT:0,
+    chainHits:0,chainT:0,lastAttack:null,buffer:null,attackHit:false,attackBlocked:false,comboScale:1,
     aiT:0,aiPlan:"approach",flash:0,dhp:c.maxHp};
 }
 function startMatch(p1,p2,mode){
@@ -320,7 +322,35 @@ function aiInput(f,opp,dt){
   const held={left:false,right:false,jump:false,crouch:false};
   const press=new Set();
   const toward=dir>0?"right":"left", away=dir>0?"left":"right";
-  if(f.aiPlan==="approach")held[toward]=true;
+  const out=()=>({left:held.left,right:held.right,jump:held.jump,crouch:held.crouch,
+    leftP:false,rightP:false,jumpP:press.has("jump"),crouchP:false,
+    punch:false,kick:false,special:false,taunt:false,tauntP:false,
+    punchP:press.has("punch"),kickP:press.has("kick"),specialP:press.has("special")});
+  // La CPU continua le combo: preme il colpo successivo mentre quello
+  // corrente è ancora in animazione, così finisce nel buffer degli input.
+  if(!f.buffer&&f.attack&&f.attackHit&&f.chainHits>0&&f.chainHits<3&&Math.random()<.85){
+    const cur=f.attack;let opts=[];
+    if(cur==="punch")opts=["punch","punch","kick","special"];
+    else if(cur==="punch2")opts=["kick","kick","punch","special"];
+    else if(cur==="cpunch")opts=["cpunch","punch"];
+    else if(cur==="cpunch2")opts=["lowkick"];
+    else if(cur==="kick"||cur==="dashkick"||cur==="kick2")opts=["punch","special"];
+    else if(cur==="airkick"||cur==="airpunch")opts=["kick","punch"];
+    if(f.energy<25)opts=opts.filter(o=>o!=="special");
+    if(opts.length){
+      const pick=opts[Math.floor(Math.random()*opts.length)];
+      if(pick==="lowkick"){held.crouch=true;press.add("kick");}
+      else if(cur==="cpunch"&&pick==="cpunch"){held.crouch=true;press.add("punch");}
+      else press.add(pick);
+      return out();
+    }
+  }
+  if(!f.buffer&&!f.attack&&f.chainT>0&&f.chainHits>0&&f.chainHits<3&&f.hurtT<=0&&Math.random()<.88){
+    press.add(f.lastAttack==="punch2"?"kick":"punch");
+    return out();
+  }
+  if(f.aiPlan==="approach"){held[toward]=true;
+    if(dist>235&&dist<370&&!f.attack&&f.hurtT<=0&&Math.random()<.014)press.add("kick");}
   else if(f.aiPlan==="retreat")held[away]=true;
   else if(f.aiPlan==="block"){held[away]=true;if(Math.random()<.3)held.crouch=true;}
   else if(f.aiPlan==="jumpin"){held[toward]=true;if(f.y>=GROUND-1&&Math.random()<.5)press.add("jump");
@@ -337,10 +367,7 @@ function aiInput(f,opp,dt){
     if(f.energy>=25&&!f.attack&&f.hurtT<=0){press.add("special");f.aiPlan="approach";f.aiT=rnd(.5,.9);}
     else held[toward]=true;
   }
-  return {left:held.left,right:held.right,jump:held.jump,crouch:held.crouch,
-    leftP:false,rightP:false,jumpP:press.has("jump"),crouchP:false,
-    punch:false,kick:false,special:false,taunt:false,tauntP:false,
-    punchP:press.has("punch"),kickP:press.has("kick"),specialP:press.has("special")};
+  return out();
 }
 function getInput(i,dt){
   let inp;
@@ -368,28 +395,35 @@ function applyHit(att,def,dmg,kind,hitX,hitY){
   const canBlock=def.y>=GROUND-1&&!def.attack&&def.hurtT<=0&&!def.ko;
   if(canBlock&&def.blocking){
     def.hp=Math.max(1,def.hp-Math.max(1,Math.round(dmg*.12)));
-    def.blockT=.2;def.vx=away*(kind==="kick"||kind==="sweep"?330:230);def.energy=clamp(def.energy+5,0,100);
+    def.blockT=.2;def.blockStunT=(kind==="kick"||kind==="sweep"||kind==="finisher"||kind==="lowfinisher"||kind==="dashkick"||kind==="kick2")?.28:.2;
+    att.attackBlocked=true;
+    def.vx=away*(kind==="kick"||kind==="sweep"||kind==="finisher"||kind==="lowfinisher"?330:230);def.energy=clamp(def.energy+5,0,100);
     sparks(hitX,hitY,"#d7dde8",10,300);floater(def.x,def.y-330,"PARATA","#d7dde8");sfx.block();
     S.shake=Math.max(S.shake,3);return false;
   }
-  const real=Math.round(dmg*att.c.power);
+  const scale=(kind==="special"||kind==="lettera")?1:(att.comboScale||1);
+  const real=Math.max(1,Math.round(dmg*att.c.power*scale));
+  att.attackHit=true;
+  if(kind!=="special"&&kind!=="lettera")att.chainHits=(att.chainHits||0)+1;
+  def.chainHits=0;def.chainT=0;def.buffer=null;def.lastAttack=null;
   def.hp=Math.max(0,def.hp-real);
   if(kind==="lettera"){def.confuseT=3;floater(def.x,def.y-360,"CONFUSO!","#d18cff");}
-  def.hurtT=(kind==="kick"||kind==="sweep")?.42:(kind==="special"?.44:.3);
+  def.hurtT=(kind==="finisher"||kind==="lowfinisher")?.5:((kind==="kick"||kind==="sweep"||kind==="dashkick"||kind==="kick2")?.42:(kind==="special"?.44:.3));
   def.dmgWindow=(def.dmgWindow||0)+real;
   if(def.hp>0&&(real>=15||def.dmgWindow>=34)){def.dizzyT=1.6;def.dmgWindow=0;floater(def.x,def.y-380,"STORDITO!","#ffd21f");}
   def.attack=null;def.tauntT=0;def.flash=.13;
-  def.vx=away*((kind==="kick"||kind==="sweep")?460:(kind==="special"?420:300));
-  if(kind==="kick"&&def.y>=GROUND-1)def.vy=-300;
-  if(kind==="sweep"&&def.y>=GROUND-1)def.vy=-190;
-  att.energy=clamp(att.energy+9,0,100);def.energy=clamp(def.energy+7,0,100);
+  def.vx=away*(kind==="finisher"?520:(kind==="lowfinisher"?420:((kind==="kick"||kind==="sweep"||kind==="dashkick"||kind==="kick2")?460:(kind==="special"?420:((kind==="punch2"||kind==="cpunch2"||kind==="punch3")?210:260)))));
+  if((kind==="kick"||kind==="kick2"||kind==="dashkick")&&def.y>=GROUND-1)def.vy=-300;
+  if(kind==="finisher")def.vy=def.y>=GROUND-1?-360:-260;
+  if((kind==="sweep"||kind==="lowfinisher")&&def.y>=GROUND-1)def.vy=-190;
+  att.energy=clamp(att.energy+(att.chainHits>1?5:9),0,100);def.energy=clamp(def.energy+7,0,100);
   const ai=att.side;
   S.combo[ai]=S.comboT[ai]>0?S.combo[ai]+1:1;S.comboT[ai]=1.1;
-  sparks(hitX,hitY,kind==="special"?att.c.projColor:"#ffffff",(kind==="kick"||kind==="sweep")?22:15,560);
+  sparks(hitX,hitY,kind==="special"?att.c.projColor:"#ffffff",(kind==="kick"||kind==="sweep"||kind==="finisher"||kind==="lowfinisher")?22:15,560);
   floater(def.x,def.y-340,"-"+real,"#fff");
   if(S.combo[ai]>=2)floater(att.x,att.y-380,S.combo[ai]+" COLPI!","#ff2233");
-  S.shake=Math.max(S.shake,(kind==="kick"||kind==="sweep")?9:6);S.hitstop=(kind==="kick"||kind==="sweep")?.055:.035;
-  if(kind==="kick")sfx.kick();else if(kind==="sweep")sfx.sweep();else sfx.hit();
+  S.shake=Math.max(S.shake,(kind==="kick"||kind==="sweep"||kind==="finisher"||kind==="lowfinisher")?9:6);S.hitstop=(kind==="kick"||kind==="sweep"||kind==="finisher"||kind==="lowfinisher")?.055:.035;
+  if(kind==="kick"||kind==="kick2"||kind==="dashkick"||kind==="finisher"||kind==="airkick")sfx.kick();else if(kind==="sweep"||kind==="lowfinisher")sfx.sweep();else sfx.hit();
   if(def.hp<=0)endRound(att.side,true);
   return true;
 }
@@ -403,38 +437,130 @@ function endRound(winnerSide,ko){
   if(ko)sfx.ko();
   sparks(loser.x,loser.y-190,"#ffffff",34,700);
 }
-function startAttack(f,kind){
-  if(f.attack||f.hurtT>0||f.ko)return;
+function startAttack(f,kind,opts){
+  opts=opts||{};
+  if(f.hurtT>0||f.ko)return false;
+  if(f.attack&&!opts.cancel)return false;
   if(kind==="special"){
-    if(f.energy<25){floater(f.x,f.y-350,"ENERGIA!","#d7dde8");return;}
-    if(f.y<GROUND-1)return;
+    if(f.energy<25){floater(f.x,f.y-350,"ENERGIA!","#d7dde8");return false;}
+    if(f.y<GROUND-1)return false;
     f.energy-=25;
   }
+  f.chainHits=opts.keepChain?(opts.chainHits!==undefined?opts.chainHits:f.chainHits):0;
+  f.comboScale=[1,.85,.7,.55][Math.min(f.chainHits,3)];
   f.attack=kind;f.attackT=0;f.hitDone=false;f.spawned=false;f.tauntT=0;
-  if(kind==="special")sfx.special();else if(kind==="kick"||kind==="sweep")sfx.swingHeavy();else sfx.swing();
+  f.attackHit=false;f.attackBlocked=false;f.buffer=null;f.chainT=0;f.lastAttack=kind;
+  const a=ATK[kind];
+  if(a&&a.advance)f.vx=f.facing*a.advance;
+  if(kind==="special")sfx.special();
+  else if(kind==="kick"||kind==="sweep"||kind==="finisher"||kind==="lowfinisher"||kind==="dashkick"||kind==="kick2"||kind==="airkick")sfx.swingHeavy();
+  else sfx.swing();
+  return true;
 }
 const ATK={
   punch:{dur:.34,from:.1,to:.21,range:182,dmg:6,hitY:228},
+  punch2:{dur:.3,from:.08,to:.18,range:188,dmg:5,hitY:228,advance:230},
+  punch3:{dur:.36,from:.09,to:.2,range:192,dmg:7,hitY:228,advance:250},
   cpunch:{dur:.38,from:.12,to:.24,range:172,dmg:6,hitY:150},
+  cpunch2:{dur:.34,from:.1,to:.21,range:178,dmg:5,hitY:150,advance:190},
   kick:{dur:.52,from:.2,to:.36,range:212,dmg:10,hitY:185},
+  kick2:{dur:.48,from:.17,to:.33,range:214,dmg:9,hitY:185,advance:220},
+  finisher:{dur:.52,from:.18,to:.34,range:220,dmg:11,hitY:185,advance:270},
   sweep:{dur:.56,from:.2,to:.38,range:198,dmg:9,hitY:80},
+  lowfinisher:{dur:.54,from:.18,to:.36,range:206,dmg:10,hitY:80,advance:220},
+  dashkick:{dur:.46,from:.16,to:.32,range:226,dmg:9,hitY:185,advance:580},
+  retreatpunch:{dur:.34,from:.07,to:.22,range:232,dmg:6,hitY:210,advance:-70},
+  airpunch:{dur:.34,from:.09,to:.22,range:186,dmg:6,hitY:228},
+  airkick:{dur:.44,from:.14,to:.3,range:214,dmg:9,hitY:185},
   special:{dur:.64,from:9,to:9,range:0,dmg:13,hitY:215}
 };
+/* ---------- Combo universali ----------
+   F-F-G, F-F-F, F-G, G-F, S+F-S+F-S+G, S+F-F-G, cancel in speciale (H),
+   colpo in salto -> F -> G, avanti+G. La sequenza continua solo se il
+   colpo va a segno (eccezione: G parato -> F di copertura); l'input
+   premuto durante l'animazione resta nel buffer per 0,24s e cancella
+   il recupero appena si apre la finestra. Danno scalato 100/85/70%. */
+const ANIM_ALIAS={punch2:"punch",punch3:"punch",cpunch2:"cpunch",kick2:"kick",
+  finisher:"kick",dashkick:"kick",lowfinisher:"sweep",retreatpunch:"punch",
+  airpunch:"punch",airkick:"kick"};
+function chainNext(f,buf){
+  if(!buf||f.chainHits<=0||f.chainHits>=3)return null;
+  const cur=f.attack||f.lastAttack;
+  if(!cur)return null;
+  const a=buf.action;
+  if(a==="special"){
+    return ["punch","punch2","cpunch","cpunch2","kick","kick2","dashkick","sweep","retreatpunch"].includes(cur)?"special":null;
+  }
+  if(a==="punch"&&buf.crouch){
+    return (cur==="cpunch"&&f.chainHits===1)?"cpunch2":null;
+  }
+  if(a==="kick"&&buf.crouch){
+    if(cur==="cpunch2"&&f.chainHits===2)return "lowfinisher";
+    if(cur==="cpunch"&&f.chainHits===1)return "sweep";
+    return null;
+  }
+  if(a==="punch"){
+    if(cur==="punch"&&f.chainHits===1)return "punch2";
+    if(cur==="punch2"&&f.chainHits===2)return "punch3";
+    if(cur==="cpunch"&&f.chainHits===1)return "punch";
+    if((cur==="kick"||cur==="dashkick")&&f.chainHits===1)return "retreatpunch";
+    if((cur==="airkick"||cur==="airpunch")&&f.chainHits===1)return "punch";
+    return null;
+  }
+  if(a==="kick"){
+    if(cur==="punch"&&f.chainHits===1)return "kick2";
+    if(cur==="punch2"&&f.chainHits===2)return "finisher";
+    if(cur==="punch"&&f.chainHits===2)return "finisher";
+    if(cur==="airpunch"&&f.chainHits===1)return f.y<GROUND-1?"airkick":"kick2";
+    return null;
+  }
+  return null;
+}
+function queueBuffer(f,inp){
+  const action=inp.punchP?"punch":(inp.kickP?"kick":(inp.specialP?"special":null));
+  if(!action)return;
+  f.buffer={action,crouch:!!inp.crouch,forward:!!(f.facing>0?inp.right:inp.left),t:.24};
+}
+function tryChain(f){
+  if(!f.buffer)return false;
+  const blockedKick=f.attackBlocked&&(f.attack==="kick"||f.attack==="dashkick")&&f.buffer.action==="punch";
+  const next=blockedKick?"retreatpunch":chainNext(f,f.buffer);
+  if(!next)return false;
+  if(next==="special"&&f.energy<25){
+    f.buffer=null;floater(f.x,f.y-350,"ENERGIA!","#d7dde8");return false;
+  }
+  return startAttack(f,next,{cancel:!!f.attack,keepChain:true,
+    chainHits:blockedKick?Math.max(1,f.chainHits):f.chainHits});
+}
 
 function updateFighter(f,opp,inp,dt){
   f.flash=Math.max(0,f.flash-dt);
   f.blockT=Math.max(0,f.blockT-dt);
+  f.blockStunT=Math.max(0,(f.blockStunT||0)-dt);
   f.tauntT=Math.max(0,f.tauntT-dt);
+  if(f.buffer){f.buffer.t-=dt;if(f.buffer.t<=0)f.buffer=null;}
   const grounded=f.y>=GROUND-1;
+  if(!f.attack&&f.chainT>0&&grounded){
+    f.chainT-=dt;
+    if(f.chainT<=0){f.chainHits=0;f.lastAttack=null;}
+  }
   if(!f.attack&&f.hurtT<=0&&!f.ko&&S.phase==="fight")f.facing=opp.x>=f.x?1:-1;
   const awayHeld=f.facing>0?inp.left:inp.right;
+  const forwardHeld=f.facing>0?inp.right:inp.left;
   f.blocking=!!awayHeld&&grounded&&!f.attack&&f.hurtT<=0;
+  // Tenere indietro = camminare indietro (con animazione); la posa di
+  // parata compare solo se un colpo sta arrivando o è appena stato parato.
+  const incoming=(opp.attack&&Math.abs(opp.x-f.x)<360)||
+    S.projectiles.some(p=>p.owner!==f.side&&p.vx!==0&&Math.sign(p.vx)===Math.sign(f.x-p.x)&&Math.abs(p.x-f.x)<380);
+  f.blockPose=f.blocking&&(f.blockT>0||f.blockStunT>0||incoming);
   f.crouch=!!inp.crouch&&grounded&&!f.attack;
+  if(S.phase==="fight"&&(f.attack||f.chainT>0))queueBuffer(f,inp);
 
   if(S.phase==="fight"&&!f.ko){
     if(f.confuseT>0)f.confuseT-=dt;
     if(f.dizzyT>0){f.dizzyT-=dt;f.hurtT=Math.max(f.hurtT,.1);}
     if(f.hurtT>0){f.hurtT-=dt;}
+    else if(f.blockStunT>0){/* blockstun: fermo in parata, niente azioni */}
     else if(f.attack){
       f.attackT+=dt;const a=ATK[f.attack];
       if(f.attack==="special"&&!f.spawned&&f.attackT>=.32){
@@ -476,39 +602,58 @@ function updateFighter(f,opp,inp,dt){
           floater(f.x+f.facing*190,f.y-380,"RESTAURO DEL RETROGAME","#ffd21f");
           sfx.special();
         }
+        S.projectiles.forEach(p=>{if(p.owner===f.side&&p.scale===undefined)p.scale=f.comboScale;});
       }
       if(f.attack!=="special"&&!f.hitDone&&f.attackT>=a.from&&f.attackT<=a.to){
         const dx=(opp.x-f.x)*f.facing;
-        const vertOk=f.attack==="sweep"?Math.abs(opp.y-f.y)<120:Math.abs(opp.y-f.y)<205;
+        const vertOk=(f.attack==="sweep"||f.attack==="lowfinisher")?Math.abs(opp.y-f.y)<120:Math.abs(opp.y-f.y)<205;
         if(dx>34&&dx<a.range&&vertOk&&!opp.ko){
           f.hitDone=true;
           applyHit(f,opp,a.dmg,f.attack,f.x+f.facing*(a.range-24),f.y-a.hitY);
         }
       }
-      if(f.attackT>=a.dur)f.attack=null;
+      // Cancel: con il colpo a segno (o G parato -> F) il buffer fa
+      // partire subito il prossimo anello della combo.
+      const cancelAt=Math.min(a.dur-.03,a.from+.07);
+      if(!(f.buffer&&f.attackT>=cancelAt&&(f.attackHit||f.attackBlocked)&&tryChain(f))){
+        if(f.attackT>=a.dur){
+          const wasHit=f.attackHit;
+          f.attack=null;
+          if(wasHit&&f.chainHits>0&&f.chainHits<3){
+            f.chainT=.38; // finestra di link (in aria non scorre: parte all'atterraggio)
+            if(f.buffer&&!chainNext(f,f.buffer))f.buffer=null;
+          }else{
+            f.chainHits=0;f.lastAttack=null;f.chainT=0;f.buffer=null;
+          }
+        }
+      }
     }else{
       let mv=0;
       if(inp.left)mv-=1;if(inp.right)mv+=1;
       if(f.crouch||f.tauntT>0)mv=0;
       const sp=330*f.c.speed*(grounded?1:.84);
       f.vx=mv*sp;
-      if(mv!==0&&grounded)f.walkPhase+=dt*7.5;
+      // Avanti: ciclo normale. Indietro: ciclo al contrario, così le
+      // gambe si muovono davvero all'indietro invece di restare ferme.
+      if(mv!==0&&grounded)f.walkPhase+=dt*7.5*mv*f.facing;
       if(inp.jumpP&&grounded&&!f.crouch){f.vy=-1120*f.c.jump;f.tauntT=0;sfx.jump();sparks(f.x,GROUND,"#d7dde8",6,150);}
       if(inp.tauntP&&grounded)f.tauntT=.9;
-      if(inp.punchP)startAttack(f,f.crouch?"cpunch":"punch");
-      else if(inp.kickP)startAttack(f,f.crouch?"sweep":"kick");
-      else if(inp.specialP)startAttack(f,"special");
+      if(!(f.chainT>0&&f.buffer&&tryChain(f))){
+        if(inp.punchP)startAttack(f,!grounded?"airpunch":(f.crouch?"cpunch":"punch"));
+        else if(inp.kickP)startAttack(f,!grounded?"airkick":(f.crouch?"sweep":(forwardHeld?"dashkick":"kick")));
+        else if(inp.specialP)startAttack(f,"special");
+      }
     }
   }
-  if(f.hurtT>0||f.attack||S.phase!=="fight"){
-    if(grounded&&!f.attack)f.vx*=Math.pow(.0001,dt);
-    if(f.attack&&grounded)f.vx*=Math.pow(.001,dt);
+  if(f.hurtT>0||f.blockStunT>0||f.attack||S.phase!=="fight"){
+    if(!f.attack&&(grounded||f.hurtT>0))f.vx*=Math.pow(.0001,dt);
+    if(f.attack&&grounded)f.vx*=Math.pow(ATK[f.attack]&&ATK[f.attack].advance?.02:.001,dt);
   }
   f.vy+=2500*dt;
   f.x+=f.vx*dt;f.y+=f.vy*dt;
   if(f.y>=GROUND){f.y=GROUND;f.vy=0;}
   f.x=clamp(f.x,96,W-96);
-  f.state=f.ko?"ko":(f.hurtT>0?"hurt":(f.attack||(f.tauntT>0?"taunt":(f.y<GROUND-1?"jump":(f.crouch?"crouch":(Math.abs(f.vx)>25&&grounded?"walk":"idle"))))));
+  f.state=f.ko?"ko":(f.hurtT>0?"hurt":(f.attack||(f.tauntT>0?"taunt":(f.y<GROUND-1?"jump":(f.crouch?"crouch":(Math.abs(f.vx)>25&&grounded?(f.vx*f.facing<0?"walkback":"walk"):"idle"))))));
 }
 function updateProjectiles(dt){
   for(const p of S.projectiles){
@@ -527,7 +672,7 @@ function updateProjectiles(dt){
     const def=S.fighters[1-p.owner],att=S.fighters[p.owner];
     if(!p.dead&&!p.delay&&def&&!def.ko&&Math.abs(p.x-def.x)<(p.size?p.size*.42:64)){
       const top=def.y-(def.crouch?195:308);
-      if(p.y>top&&p.y<def.y-10){p.dead=true;applyHit(att,def,p.dmg,"special",p.x,p.y);}
+      if(p.y>top&&p.y<def.y-10){p.dead=true;applyHit(att,def,p.dmg*(p.scale||1),"special",p.x,p.y);}
     }
   }
   const ps=S.projectiles.filter(p=>!p.dead);
@@ -546,7 +691,7 @@ function updateBeams(dt){
       const top=def.y-(def.crouch?195:308);
       if(inFront&&b.y>top&&b.y<def.y-10){
         b.hitDone=true;
-        applyHit(att,def,b.dmg,"special",def.x,def.y-218);
+        applyHit(att,def,b.dmg*(b.scale||1),"special",def.x,def.y-218);
       }
     }
     if(Math.random()<.9)S.particles.push({x:b.x+b.dir*rnd(60,760),y:b.y+rnd(-34,34),
@@ -890,19 +1035,24 @@ function frameFor(f){
   if(f.winPose)return A.win[0];
   if(f.hurtT>0)return A.hurt[Math.floor(S.time*9)%A.hurt.length];
   if(f.attack){
-    const frames=A[f.attack]||A.punch;
+    const frames=A[ANIM_ALIAS[f.attack]||f.attack]||A.punch;
     const a=ATK[f.attack];
-    const idx=clamp(Math.floor(f.attackT/a.dur*frames.length),0,frames.length-1);
+    let idx=clamp(Math.floor(f.attackT/a.dur*frames.length),0,frames.length-1);
+    // Secondo pugno e pugno di rientro: frame al contrario, sembra l'altro braccio.
+    if(f.attack==="punch2"||f.attack==="cpunch2"||f.attack==="retreatpunch")idx=frames.length-1-idx;
     return frames[idx];
   }
-  if(f.blocking||f.blockT>0)return A.block[0];
+  if(f.crouch&&f.y>=GROUND-1)return A.crouch[0];
+  if(f.blockPose||f.blockT>0)return A.block[0];
   if(f.tauntT>0)return A.taunt[0];
   if(f.y<GROUND-1){
     if(A.jump.length===1)return A.jump[0];
     return f.vy<0?A.jump[0]:A.jump[A.jump.length-1];
   }
-  if(f.crouch)return A.crouch[0];
-  if(f.state==="walk")return A.walk[Math.floor(f.walkPhase)%A.walk.length];
+  if(f.state==="walk"||f.state==="walkback"){
+    const n=A.walk.length;
+    return A.walk[((Math.floor(f.walkPhase)%n)+n)%n];
+  }
   return A.idle[Math.floor(S.time*5+f.side*2)%A.idle.length];
 }
 function drawSprite(charId,frameIdx,x,y,scale,facing,flash,cropBottom,tinted){
@@ -933,7 +1083,7 @@ function drawFighter(f,scaleMul){
     ctx.beginPath();ctx.ellipse(f.x,GROUND+14,86*clamp(1-air/700,.4,1),14,0,0,7);ctx.fill();ctx.restore();
   }
   drawSprite(f.c.id,frameFor(f),f.x,f.y,scale,f.facing,f.flash,air>24?30:0,f.side===1&&S.fighters[0]&&S.fighters[0].charIdx===f.charIdx);
-  if((f.blocking||f.blockT>0)&&!f.ko){
+  if((f.blockPose||f.blockT>0)&&!f.ko){
     ctx.save();ctx.strokeStyle="rgba(84,216,255,.9)";ctx.lineWidth=6;ctx.shadowColor="#d7dde8";ctx.shadowBlur=16;
     ctx.beginPath();ctx.arc(f.x+f.facing*26,f.y-190,104,f.facing>0?-.95:.95+Math.PI,f.facing>0?.95:Math.PI-.95,f.facing<0);ctx.stroke();ctx.restore();
   }
@@ -1471,7 +1621,7 @@ function loop(ts){const dt=lastTs?(ts-lastTs)/1000:.016;lastTs=ts;pollPads();ste
   if(typeof requestAnimationFrame==="function")requestAnimationFrame(loop);}
 draw();startBgm();
 if(typeof requestAnimationFrame==="function")requestAnimationFrame(loop);
-window.SMF={S,CHARS,STAGES,MENU,chooseMode,arcadeNext,startMatch,startRound,toSelect,toTitle,toMenu,toStageSelect,chooseStage,step,draw,setKey,chooseChar,frameFor};
+window.SMF={S,CHARS,STAGES,MENU,ATK,chainNext,chooseMode,arcadeNext,startMatch,startRound,toSelect,toTitle,toMenu,toStageSelect,chooseStage,step,draw,setKey,chooseChar,frameFor};
 </script>
 </body>
 </html>
