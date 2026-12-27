@@ -982,7 +982,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.54",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.55",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
@@ -1387,8 +1387,39 @@ const btnRotateOk=document.getElementById('btnRotateOk');
 if(btnRotateOk)btnRotateOk.addEventListener('click',()=>{
   document.getElementById('rotate').classList.add('dismissed');audioInit();goFullscreen();});
 canvas.addEventListener('pointerdown',()=>{audioInit();goFullscreen();});
+
+// ===== Supporto controller (Gamepad API) =====
+const padPrev=[{},{}];
+const PADMAP=[
+ {left:"KeyA",right:"KeyD",up:"KeyW",down:"KeyS",punch:"KeyF",kick:"KeyG",special:"KeyH",taunt:"KeyT"},
+ {left:"ArrowLeft",right:"ArrowRight",up:"ArrowUp",down:"ArrowDown",punch:"Comma",kick:"Period",special:"Slash",taunt:"KeyL"}];
+function pollPads(){
+  if(!navigator.getGamepads)return;
+  const pads=navigator.getGamepads();
+  for(let i=0;i<2;i++){
+    const p=pads[i]; if(!p||!p.connected)continue;
+    const b=n=>!!(p.buttons[n]&&p.buttons[n].pressed);
+    const ax=p.axes[0]||0, ay=p.axes[1]||0, m=PADMAP[i];
+    const state={
+      [m.left]:b(14)||ax<-.45,[m.right]:b(15)||ax>.45,
+      [m.up]:b(12)||ay<-.55,[m.down]:b(13)||ay>.55,
+      [m.punch]:b(2),[m.kick]:b(3),[m.special]:b(1),[m.taunt]:b(5),
+      Enter:b(0),Escape:b(1),KeyP:b(9),KeyQ:b(8)};
+    // salto anche con A/Cross
+    if(b(0))state[m.up]=true;
+    for(const code in state){
+      if(state[code]&&!padPrev[i][code]){audioInit();S.started=true;setKey(code,true);}
+      else if(!state[code]&&padPrev[i][code])setKey(code,false);
+      padPrev[i][code]=state[code];
+    }
+  }
+}
+window.addEventListener("gamepadconnected",e=>{
+  floater(W/2,180,"🎮 CONTROLLER COLLEGATO: "+e.gamepad.id.slice(0,38),"#7CFC98");
+});
+
 let lastTs=0;
-function loop(ts){const dt=lastTs?(ts-lastTs)/1000:.016;lastTs=ts;step(dt);draw();
+function loop(ts){const dt=lastTs?(ts-lastTs)/1000:.016;lastTs=ts;pollPads();step(dt);draw();
   if(typeof requestAnimationFrame==="function")requestAnimationFrame(loop);}
 draw();startBgm();
 if(typeof requestAnimationFrame==="function")requestAnimationFrame(loop);
