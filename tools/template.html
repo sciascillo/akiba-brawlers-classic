@@ -670,8 +670,8 @@ function drawMaids(stageId){
         const edgeX=side===0?46:W-46;
         const farX=side===0?512:W-512;
         const x=edgeX+(farX-edgeX)*d+Math.sin(S.time*.8+i*2+side)*4*(1-d);
-        const groundY=GROUND-6-d*118;
-        const hgt=142-d*82;
+        const groundY=GROUND+34-d*158;
+        const hgt=238-d*178;
         drawMaid(MAID_PICKS[6+side*5+i],x,groundY,hgt,side===0?1:-1,i*1.9+side);
       }
     }
@@ -855,7 +855,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.29",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.30",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
