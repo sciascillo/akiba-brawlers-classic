@@ -620,23 +620,23 @@ function drawOdaibaForeground(){
   const cyc=S.time%19;
   // pavimentazione della piazza in primo piano
   ctx.save();
-  const pg=ctx.createLinearGradient(0,655,0,H);
+  const pg=ctx.createLinearGradient(0,618,0,H);
   pg.addColorStop(0,"#8a7a68");pg.addColorStop(.25,"#6e6052");pg.addColorStop(1,"#3d352c");
-  ctx.fillStyle=pg;ctx.fillRect(0,655,W,H-655);
+  ctx.fillStyle=pg;ctx.fillRect(0,618,W,H-618);
   ctx.strokeStyle="rgba(30,24,18,.45)";ctx.lineWidth=2;
-  for(let i=0;i<14;i++){ctx.beginPath();ctx.moveTo(i*100-40,655);ctx.lineTo(i*100-90,H);ctx.stroke();}
-  ctx.beginPath();ctx.moveTo(0,678);ctx.lineTo(W,678);ctx.stroke();
+  for(let i=0;i<14;i++){ctx.beginPath();ctx.moveTo(i*100-40,618);ctx.lineTo(i*100-90,H);ctx.stroke();}
+  ctx.beginPath();ctx.moveTo(0,648);ctx.lineTo(W,648);ctx.moveTo(0,684);ctx.lineTo(W,684);ctx.stroke();
   ctx.restore();
   // folla sempre davanti, salta quando il Gundam si apre
   const jumping=(cyc>=6&&cyc<8.2)?Math.abs(Math.sin((cyc-6)*7)):0;
   ctx.save();
   for(let i=0;i<26;i++){
     const x=24+i*49+((i*37)%22),y=718+((i*29)%10);
-    const hop=jumping*(22+((i*13)%20));
+    const hop=jumping*(38+((i*13)%26));
     ctx.fillStyle=["#1c2438","#3a1c24","#1c3328","#333"][i%4];
-    ctx.beginPath();ctx.arc(x,y-46-hop,9,0,7);ctx.fill();
-    ctx.fillRect(x-8,y-38-hop,16,40);
-    if(jumping>0){ctx.fillRect(x-22,y-56-hop,14,6);ctx.fillRect(x+8,y-56-hop,14,6);}
+    ctx.beginPath();ctx.arc(x,y-72-hop,13,0,7);ctx.fill();
+    ctx.fillRect(x-12,y-60-hop,24,62);
+    if(jumping>0){ctx.fillRect(x-34,y-84-hop,22,8);ctx.fillRect(x+12,y-84-hop,22,8);}
   }
   ctx.restore();
 }
@@ -951,7 +951,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.48",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.49",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
