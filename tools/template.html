@@ -888,7 +888,7 @@ function drawFighter(f,scaleMul){
     ctx.save();ctx.strokeStyle="rgba(84,216,255,.9)";ctx.lineWidth=6;ctx.shadowColor="#d7dde8";ctx.shadowBlur=16;
     ctx.beginPath();ctx.arc(f.x+f.facing*26,f.y-190,104,f.facing>0?-.95:.95+Math.PI,f.facing>0?.95:Math.PI-.95,f.facing<0);ctx.stroke();ctx.restore();
   }
-  if(f.ko){for(let i=0;i<3;i++){const a=S.time*3+i*2.1;txt("★",f.x+Math.cos(a)*58,f.y-66+Math.sin(a)*12,24,"#ffffff");}}
+  if(f.ko){for(let i=0;i<3;i++){const a=S.time*3+i*2.1;txt("★",f.x-f.facing*130+Math.cos(a)*46,f.y-118+Math.sin(a)*10,24,"#ffd21f");}}
 }
 function drawProjectile(p){
   if(p.delay>0)return;
@@ -982,7 +982,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.55",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.56",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
@@ -1403,10 +1403,10 @@ function pollPads(){
     const state={
       [m.left]:b(14)||ax<-.45,[m.right]:b(15)||ax>.45,
       [m.up]:b(12)||ay<-.55,[m.down]:b(13)||ay>.55,
-      [m.punch]:b(2),[m.kick]:b(3),[m.special]:b(1),[m.taunt]:b(5),
-      Enter:b(0),Escape:b(1),KeyP:b(9),KeyQ:b(8)};
-    // salto anche con A/Cross
-    if(b(0))state[m.up]=true;
+      [m.punch]:b(2),[m.kick]:b(3),[m.special]:b(5),[m.taunt]:b(4),
+      Enter:b(1),Escape:b(0),KeyP:b(9),KeyQ:b(8)};
+    // salto anche con ○ (conferma giapponese)
+    if(b(1))state[m.up]=true;
     for(const code in state){
       if(state[code]&&!padPrev[i][code]){audioInit();S.started=true;setKey(code,true);}
       else if(!state[code]&&padPrev[i][code])setKey(code,false);
