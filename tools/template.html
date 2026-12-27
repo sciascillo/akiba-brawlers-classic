@@ -129,6 +129,25 @@ const sprMirrorImg=new Image(); sprMirrorImg.src="__SPRITES_MIRROR_DATA__";
 const ATLAS_MIRROR=__ATLAS_MIRROR_JSON__;
 const PORTRAITS={},EYES={};
 const maidImg=new Image();maidImg.src="assets/maids.png";
+const npcImg=new Image();npcImg.src="assets/stages/kabukicho-npc.png";
+const kiryuImg=new Image();kiryuImg.src="assets/stages/kabukicho-kiryu.png";
+const majimaImg=new Image();majimaImg.src="assets/stages/kabukicho-majima.png";
+function drawKabukicho(){
+  // Majima e Kiryu litigano in fondo alla strada
+  const fr=Math.floor(S.time*6);
+  if(kiryuImg.complete&&kiryuImg.naturalWidth){const n=17;ctx.drawImage(kiryuImg,(fr%n)*84,0,84,100,610,485,42,50);}
+  if(majimaImg.complete&&majimaImg.naturalWidth){const n=24;ctx.drawImage(majimaImg,((fr+8)%n)*84,0,84,100,650,485,42,50);}
+  // sei spettatori, tre per lato delle strisce, destra specchiata verso il centro
+  if(!npcImg.complete||!npcImg.naturalWidth)return;
+  const spots=[[93,440],[173,420],[293,400],[880,400],[1000,420],[1080,440]];
+  for(let i=0;i<6;i++){
+    const pose=Math.floor(S.time*1.2+i)%3;
+    ctx.save();ctx.translate(spots[i][0],spots[i][1]);
+    if(i>=3)ctx.scale(-1,1);
+    ctx.drawImage(npcImg,i*160,pose*280,160,280,-48,-168,96,168);
+    ctx.restore();
+  }
+}
 const ANNUNCI={};
 ["round1","round2","round3","fight","ko","tempo","vs"].forEach(n=>{const im=new Image();im.src="assets/annunci/"+n+".png";ANNUNCI[n]=im;});
 const MAIDS=[[9, 0, 121, 210], [154, 0, 111, 210], [302, 0, 95, 210], [446, 0, 88, 210], [590, 0, 79, 210], [704, 0, 132, 210], [846, 0, 128, 210], [0, 214, 140, 206], [162, 210, 97, 210], [280, 217, 140, 203], [421, 210, 139, 210], [578, 210, 104, 210], [726, 210, 88, 210], [864, 210, 91, 210], [9, 420, 122, 210], [142, 420, 136, 210], [290, 420, 118, 210], [421, 420, 138, 210], [565, 420, 130, 210], [713, 420, 114, 210], [846, 420, 127, 210], [21, 630, 97, 210], [154, 630, 111, 210], [301, 630, 98, 210], [446, 630, 88, 210], [564, 630, 132, 210], [710, 630, 120, 210], [844, 630, 132, 210]];
@@ -805,6 +824,7 @@ function drawMaids(stageId){
       const dir=Math.cos(S.time*.5+i*1.7)>=0?1:-1;
       drawMaid(MAID_PICKS[i],baseX+walk,GROUND-58,HGT,left?dir:-dir,i*1.3);
     }
+  }else if(stageId==="kabukicho-gate"){drawKabukicho();
   }else if(stageId==="den-den-town"){
     // sui marciapiedi ai bordi, in profondità verso la torre, senza salire sui palazzi
     for(let side=0;side<2;side++){
@@ -1011,7 +1031,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.62",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.63",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
