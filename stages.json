@@ -26,5 +26,23 @@
     "sub": "歌舞伎町 • SHINJUKU, TOKYO",
     "desc": "Sotto l'arco rosso di Kabukicho.",
     "file": "assets/stages/kabukicho-gate.jpg"
+  },
+  {
+    "id": "den-den-town",
+    "name": "Den Den Town",
+    "sub": "日本橋 • OSAKA",
+    "desc": "La torre LED sopra Nipponbashi.",
+    "file": "assets/stages/den-den-town.jpg",
+    "layer": "assets/stages/den-den-town-torre.png",
+    "layerBox": [
+      565,
+      50,
+      218,
+      533
+    ],
+    "layerSize": [
+      1344,
+      756
+    ]
   }
 ]

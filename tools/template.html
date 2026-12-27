@@ -140,7 +140,9 @@ if(typeof fetch==="function"&&typeof location!=="undefined"&&/^https?:$/.test(lo
     (list||[]).forEach(st=>{
       if(!st||!st.file||STAGES.some(x=>x.id===st.id))return;
       const img=new Image();img.src=st.file;
-      STAGES.push({id:st.id||st.file,name:st.name||"Stage",sub:st.sub||"",desc:st.desc||"",img});
+      let layer=null;
+      if(st.layer){layer=new Image();layer.src=st.layer;}
+      STAGES.push({id:st.id||st.file,name:st.name||"Stage",sub:st.sub||"",desc:st.desc||"",img,layer,layerBox:st.layerBox,layerSize:st.layerSize});
     });
   }).catch(()=>{});
 }
@@ -534,6 +536,27 @@ function drawCover(img,alpha){
   ctx.save();ctx.globalAlpha=alpha;
   ctx.drawImage(img,(W-bw)/2+pan,(H-bh)/2,bw,bh);ctx.restore();
 }
+function drawStageLayer(st,baseX,baseY,bw,bh,camShift){
+  if(!st||!st.layer||!st.layer.complete||!st.layer.naturalWidth||!st.layerBox)return;
+  const [lx,ly,lw,lh]=st.layerBox,[sw,sh]=st.layerSize||[1344,756];
+  const x=baseX+lx/sw*bw+(camShift||0),y=baseY+ly/sh*bh,w=lw/sw*bw,h=lh/sh*bh;
+  ctx.drawImage(st.layer,x,y,w,h);
+  // LED della torre: colore che cambia man mano durante la partita
+  const hue=(S.time*16)%360;
+  ctx.save();
+  ctx.globalCompositeOperation="screen";ctx.globalAlpha=.55;
+  try{ctx.filter="hue-rotate("+hue+"deg) saturate(1.6)";}catch(e){}
+  ctx.drawImage(st.layer,x,y,w,h);
+  ctx.filter="none";ctx.globalAlpha=1;
+  for(let i=0;i<9;i++){
+    const gy=y+h*(.06+i*.105),gx=x+w/2+Math.sin(i*2.4)*w*.05;
+    const g=ctx.createRadialGradient(gx,gy,0,gx,gy,w*.34);
+    g.addColorStop(0,"hsla("+((hue+i*28)%360)+",100%,68%,.5)");
+    g.addColorStop(1,"hsla("+((hue+i*28)%360)+",100%,60%,0)");
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(gx,gy,w*.34,0,7);ctx.fill();
+  }
+  ctx.restore();
+}
 function drawTitleBackground(){
   const loaded=STAGES.map((st,i)=>i).filter(i=>STAGES[i].img&&STAGES[i].img.complete&&STAGES[i].img.naturalWidth);
   if(!loaded.length){drawCover(bgImg,1);return;}
@@ -547,11 +570,17 @@ function drawTitleBackground(){
   const fade=clamp((S.time-titleBg.at)/1.1,0,1);
   if(titleBg.prev>=0&&fade<1)drawCover(STAGES[titleBg.prev].img,1);
   drawCover(STAGES[titleBg.idx].img,titleBg.prev>=0?fade:1);
+  {const st=STAGES[titleBg.idx];
+   if(st.layer&&st.img.naturalWidth){const scale=Math.max(W/st.img.naturalWidth,H/st.img.naturalHeight)*1.03;
+     const bw=st.img.naturalWidth*scale,bh=st.img.naturalHeight*scale,pan=Math.sin(S.time*.12)*14;
+     ctx.save();ctx.globalAlpha=titleBg.prev>=0?fade:1;
+     drawStageLayer(st,(W-bw)/2+pan,(H-bh)/2,bw,bh,-pan*.55);ctx.restore();}}
   drawStageLights(STAGES[titleBg.idx].id);
 }
 const LIGHT_COLORS={
   akihabara:["0,229,255","255,0,128","255,60,60","255,200,0"],
   "dotonbori-ponte":["0,229,255","255,220,0","255,0,150","120,255,180"],
+  "den-den-town":["0,229,255","255,0,150","255,200,0","120,255,180"],
   "kabukicho-gate":["255,30,60","255,0,170","0,200,255","255,180,0"]};
 function drawSakura(){
   // petali di ciliegio in fiore che cadono, solo al Tempio Sensoji
@@ -617,6 +646,7 @@ function drawBackground(){
       const target=clamp((mid-W/2)*.06,-(bw-W)/2,(bw-W)/2);
       S.cam=lerp(S.cam,target,.06);
       ctx.drawImage(img,(W-bw)/2-S.cam,H-bh-58,bw,bh);
+      drawStageLayer(stage,(W-bw)/2,H-bh-58,bw,bh,-S.cam*.35);
       // raccordo morbido col cielo sopra la scena
       const fade=ctx.createLinearGradient(0,H-bh-58,0,H-bh+32);
       fade.addColorStop(0,"rgba(16,12,28,.9)");fade.addColorStop(1,"rgba(16,12,28,0)");
@@ -780,7 +810,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.27",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.28",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
@@ -883,8 +913,9 @@ function drawStageSelect(){
     ctx.beginPath();rr(r.x+4,r.y+4,r.w-8,128,14);ctx.clip();
     if(st.img&&st.img.complete&&st.img.naturalWidth){
       const sc=Math.max((r.w-8)/st.img.naturalWidth,128/st.img.naturalHeight);
-      ctx.drawImage(st.img,r.x+4+((r.w-8)-st.img.naturalWidth*sc)/2,r.y+4+(128-st.img.naturalHeight*sc)/2,
-        st.img.naturalWidth*sc,st.img.naturalHeight*sc);
+      const bx=r.x+4+((r.w-8)-st.img.naturalWidth*sc)/2,by=r.y+4+(128-st.img.naturalHeight*sc)/2;
+      ctx.drawImage(st.img,bx,by,st.img.naturalWidth*sc,st.img.naturalHeight*sc);
+      drawStageLayer(st,bx,by,st.img.naturalWidth*sc,st.img.naturalHeight*sc,0);
     }else{ctx.fillStyle="#1b1440";ctx.fillRect(r.x+4,r.y+4,r.w-8,128);}
     ctx.restore();
     txt(st.name.toUpperCase(),r.x+r.w/2,r.y+158,30,"#ffffff","center",900,"rgba(0,0,0,.8)");
