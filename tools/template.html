@@ -242,7 +242,7 @@ function startMatch(p1,p2,mode){
   S.mode=mode||S.mode; S.chosen=[p1,p2]; S.wins=[0,0]; S.round=1; S.winner=-1;
   const themeChar=S.chosen[Math.random()<.5?0:1];
   S.themeName=CHARS[themeChar].name; playTrack(THEMES[themeChar]);
-  S.screen="versus"; S.phase="versus"; S.phaseT=0;
+  S.screen="versus"; S.phase="versus"; S.phaseT=0; voice("versus");
   S.fighters=[makeFighter(p1,0),makeFighter(p2,1)];
   S.projectiles=[];S.beams=[];S.particles=[];S.floaters=[];S.combo=[0,0];
 }
@@ -254,8 +254,14 @@ function startRound(){
   S.timer=60;S.phase="intro";S.phaseT=0;S.screen="fight";S.paused=false;
   announce("ROUND "+S.round);
 }
-function announce(txt){S.announce=txt;S.announceT=0;}
-function toSelect(){S.screen="select";S.selectStep=0;S.cursor=0;S.chosen=[-1,-1];S.paused=false;S.themeName="";playTrack("musica-selezione.mp3");}
+
+const VOICES={};
+["round1","round2","round3","fight","ko","tempo","titolo","scegli-eroe","scegli-livello","versus","arcade"].forEach(n=>{
+  if(typeof Audio!=="undefined"){const a=new Audio("assets/voci/"+n+".mp3");a.preload="auto";VOICES[n]=a;}
+});
+function voice(n){const a=VOICES[n];if(!a||S.muted)return;try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+function announce(txt){S.announce=txt;S.announceT=0;voice(txt==="ROUND 1"?"round1":txt==="ROUND 2"?"round2":txt==="ROUND 3"?"round3":txt==="FIGHT!"?"fight":txt==="K.O.!"?"ko":txt==="TEMPO!"?"tempo":"");}
+function toSelect(){S.screen="select";S.selectStep=0;S.cursor=0;S.chosen=[-1,-1];S.paused=false;S.themeName="";playTrack("musica-selezione.mp3");voice("scegli-eroe");}
 function toTitle(){S.screen="title";S.paused=false;S.themeName="";playTrack("musica.mp3");}
 const MENU=[{mode:"arcade",label:"ARCADE",desc:"Scala tutti gli avversari, finale contro te stesso"},
  {mode:"cpu",label:"VS CPU",desc:"Una sfida singola contro il computer"},
@@ -263,7 +269,7 @@ const MENU=[{mode:"arcade",label:"ARCADE",desc:"Scala tutti gli avversari, final
  {mode:"cpucpu",label:"CPU VS CPU",desc:"Guarda le CPU picchiarsi da sole"}];
 function menuRect(i){return{x:W/2-380,y:238+i*98,w:760,h:84};}
 function toMenu(){S.screen="menu";S.paused=false;S.themeName="";playTrack("musica.mp3");}
-function chooseMode(i){audioInit();sfx.confirm();S.mode=MENU[i].mode;S.arcade=null;toSelect();}
+function chooseMode(i){audioInit();sfx.confirm();S.mode=MENU[i].mode;if(S.mode==="arcade")voice("arcade");S.arcade=null;toSelect();}
 function arcadeNext(){
   const a=S.arcade;if(!a)return;
   if(S.winner===0&&a.step<a.order.length-1){a.step++;S.chosen[1]=a.order[a.step];
@@ -1002,7 +1008,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.57",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.58",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
@@ -1257,7 +1263,7 @@ function chooseChar(i){
   if(S.selectStep===0){S.chosen[0]=i;S.selectStep=1;S.cursor=(i+1)%CHARS.length;}
   else{S.chosen[1]=i;toStageSelect();}
 }
-function toStageSelect(){S.screen="stage";S.stageCursor=S.stageIdx;S.stageHover=-1;}
+function toStageSelect(){voice("scegli-livello");S.screen="stage";S.stageCursor=S.stageIdx;S.stageHover=-1;}
 function chooseStage(i){
   if(!STAGES[i])return;
   audioInit();sfx.confirm();S.stageIdx=i;S.stageCursor=i;
