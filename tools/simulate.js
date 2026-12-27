@@ -155,7 +155,7 @@ check('draw() senza errori', true);
 SMF.toTitle(); SMF.draw();
 check('menu interno disegnato', SMF.MENU.length === 4 && SMF.MENU[0].mode === 'arcade');
 SMF.chooseMode(0); SMF.chooseChar(3);
-check('arcade: 4 tappe, finale mirror', S.arcade.order.length === 4 && S.arcade.order[3] === 3 && S.screen === 'stage');
+check('arcade: 5 tappe, finale mirror', S.arcade.order.length === 5 && S.arcade.order[4] === 3 && S.screen === 'stage');
 SMF.chooseStage(0);
 check('arcade: prima tappa in versus', S.screen === 'versus' && S.mode === 'arcade');
 S.winner = 0; SMF.arcadeNext();

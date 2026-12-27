@@ -3,7 +3,7 @@
 import json, pathlib
 from PIL import Image
 from extract_assets import frames_of, ROOT, MEDIA
-SHEETS={"sciascillo":MEDIA/"image-cf58f280.png","bass":MEDIA/"image-992acf31.png","zechs":MEDIA/"image-e21abffa.png","momo":MEDIA/"image-e6ce5ed5.png"}
+SHEETS={"sciascillo":MEDIA/"image-cf58f280.png","bass":MEDIA/"image-992acf31.png","zechs":MEDIA/"image-e21abffa.png","momo":MEDIA/"image-e6ce5ed5.png","enigmimmo":MEDIA/"image-7f4284a8.png"}
 sprites={}
 for name,path in SHEETS.items():
     fr=frames_of(path); print(name,len(fr),"frame mirror")

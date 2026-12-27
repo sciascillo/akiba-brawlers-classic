@@ -21,6 +21,7 @@ SHEETS = {
     "bass": MEDIA / "image-40f20c26.png",
     "zechs": MEDIA / "image-0c9f4e0d.png",
     "momo": MEDIA / "image-ac7d5d6b.png",
+    "enigmimmo": MEDIA / "image-7f93cbf0.png",
 }
 BG_SRC = MEDIA / "image-cad2eeda.png"
 

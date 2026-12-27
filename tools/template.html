@@ -133,10 +133,10 @@ const ANNUNCI={};
 ["round1","round2","round3","fight","ko","tempo","vs"].forEach(n=>{const im=new Image();im.src="assets/annunci/"+n+".png";ANNUNCI[n]=im;});
 const MAIDS=[[9, 0, 121, 210], [154, 0, 111, 210], [302, 0, 95, 210], [446, 0, 88, 210], [590, 0, 79, 210], [704, 0, 132, 210], [846, 0, 128, 210], [0, 214, 140, 206], [162, 210, 97, 210], [280, 217, 140, 203], [421, 210, 139, 210], [578, 210, 104, 210], [726, 210, 88, 210], [864, 210, 91, 210], [9, 420, 122, 210], [142, 420, 136, 210], [290, 420, 118, 210], [421, 420, 138, 210], [565, 420, 130, 210], [713, 420, 114, 210], [846, 420, 127, 210], [21, 630, 97, 210], [154, 630, 111, 210], [301, 630, 98, 210], [446, 630, 88, 210], [564, 630, 132, 210], [710, 630, 120, 210], [844, 630, 132, 210]];
 const SPEC={};
-["zaku","emil","renault-ft","cart-0","cart-1","cart-2","cart-3","cart-4","cart-5"].forEach(id=>{
+["zaku","emil","renault-ft","lettera","cart-0","cart-1","cart-2","cart-3","cart-4","cart-5"].forEach(id=>{
   const im=new Image();im.src="assets/specials/"+id+".png";SPEC[id]=im;
 });
-["sciascillo","bass","zechs","momo"].forEach(id=>{
+["sciascillo","bass","zechs","momo","enigmimmo"].forEach(id=>{
   const p=new Image();p.src="assets/portraits/"+id+(id==="momo"?"-v6":"-v3")+".png";PORTRAITS[id]=p;
   const e=new Image();e.src="assets/eyes/"+id+"-v2.jpg";EYES[id]=e;
 });
@@ -177,7 +177,11 @@ const CHARS=[
  {id:"momo",name:"Momo Gunplagirl",title:"Gunpla e artiglieria",desc:"Treccia rossa, tatuaggi e un carro del 1917.",special:"Renault FT",
   quote:"Modellino finito. Ora si spara sul serio.",accent:"#37d67a",projColor:"#ffb020",scale:1.82,
   speed:1.02,power:1.05,jump:1.0,maxHp:104,
-  anim:{idle:[0,1,2,3,4,5,6],walk:[7,8],crouch:[9,10],jump:[11,12],punch:[14,15],cpunch:[16],kick:[17,18,19],sweep:[13],special:[20],block:[21,22],hurt:[23,24],ko:[25],win:[20],taunt:[20]}}
+  anim:{idle:[0,1,2,3,4,5,6],walk:[7,8],crouch:[9,10],jump:[11,12],punch:[14,15],cpunch:[16],kick:[17,18,19],sweep:[13],special:[20],block:[21,22],hurt:[23,24],ko:[25],win:[20],taunt:[20]}},
+ {id:"enigmimmo",name:"Enigmimmo",title:"L'ombra enigmatica",desc:"Nessuno sa chi sia. Tutti ricevono le sue lettere.",special:"Lettera Minatoria",
+  quote:"Hai ricevuto la mia lettera?",accent:"#b44dff",projColor:"#b44dff",scale:1.82,
+  speed:1.05,power:1.0,jump:1.05,maxHp:100,
+  anim:{idle:[0,1,2,3],walk:[8,9,10,11,12],crouch:[13,14],jump:[17,18],punch:[19,20],cpunch:[21,22],kick:[23,24,25,26],sweep:[29],special:[27,28],block:[31],hurt:[32,33],ko:[34],win:[27],taunt:[27]}}
 ];
 
 /* ---------- Stato ---------- */
@@ -190,7 +194,7 @@ function setKey(code,down){ if(down){ if(!keys.has(code))pressed.add(code); keys
 
 /* ---------- Audio sintetizzato ---------- */
 let AC=null,master=null;
-const THEMES=["tema-sciascillo.mp3","tema-bass.mp3","tema-zechs.mp3","tema-momo.mp3"];
+const THEMES=["tema-sciascillo.mp3","tema-bass.mp3","tema-zechs.mp3","tema-momo.mp3","tema-enigmimmo.mp3"];
 const bgm=(typeof Audio!=="undefined")?new Audio("musica.mp3"):null;
 let currentTrack="musica.mp3";
 if(bgm){bgm.loop=true;bgm.preload="auto";bgm.volume=.2;}
@@ -314,10 +318,18 @@ function aiInput(f,opp,dt){
     punchP:press.has("punch"),kickP:press.has("kick"),specialP:press.has("special")};
 }
 function getInput(i,dt){
-  if(S.mode==="cpucpu")return aiInput(S.fighters[i],S.fighters[1-i],dt);
-  if(i===0)return humanInput(P1MAP);
-  if(S.mode==="2p")return humanInput(P2MAP);
-  return aiInput(S.fighters[1],S.fighters[0],dt);
+  let inp;
+  if(S.mode==="cpucpu")inp=aiInput(S.fighters[i],S.fighters[1-i],dt);
+  else if(i===0)inp=humanInput(P1MAP);
+  else if(S.mode==="2p")inp=humanInput(P2MAP);
+  else inp=aiInput(S.fighters[1],S.fighters[0],dt);
+  const f=S.fighters[i];
+  if(f&&f.confuseT>0){ // comandi invertiti
+    const sw=(a,b)=>{const v=inp[a];inp[a]=inp[b];inp[b]=v;};
+    sw("left","right");sw("jump","crouch");sw("punchP","kickP");
+    inp.leftP=inp.rightP=false;
+  }
+  return inp;
 }
 
 function sparks(x,y,color,n,power){
@@ -337,6 +349,7 @@ function applyHit(att,def,dmg,kind,hitX,hitY){
   }
   const real=Math.round(dmg*att.c.power);
   def.hp=Math.max(0,def.hp-real);
+  if(kind==="lettera"){def.confuseT=3;floater(def.x,def.y-360,"CONFUSO!","#d18cff");}
   def.hurtT=(kind==="kick"||kind==="sweep")?.42:(kind==="special"?.44:.3);
   def.attack=null;def.tauntT=0;def.flash=.13;
   def.vx=away*((kind==="kick"||kind==="sweep")?460:(kind==="special"?420:300));
@@ -392,6 +405,7 @@ function updateFighter(f,opp,inp,dt){
   f.crouch=!!inp.crouch&&grounded&&!f.attack;
 
   if(S.phase==="fight"&&!f.ko){
+    if(f.confuseT>0)f.confuseT-=dt;
     if(f.hurtT>0){f.hurtT-=dt;}
     else if(f.attack){
       f.attackT+=dt;const a=ATK[f.attack];
@@ -417,6 +431,12 @@ function updateFighter(f,opp,inp,dt){
           floater(f.x+f.facing*210,f.y-390,"LA COMETA ROSSA","#ff5b6a");
           S.shake=Math.max(S.shake,8);sfx.beam();
           sparks(f.x+f.facing*150,f.y-250,"#ff2233",26,520);
+        }else if(f.c.id==="enigmimmo"){
+          // Lettera Minatoria: danno 1 ma confusione 3 secondi
+          S.projectiles.push({kind:"lettera",img:SPEC.lettera,size:170,x:f.x+f.facing*130,y:f.y-215,
+            vx:f.facing*760,vy:0,owner:f.side,color:"#b44dff",t:0,dmg:1,spin:f.facing*4,confuse:3});
+          floater(f.x+f.facing*200,f.y-380,"LETTERA MINATORIA","#d18cff");
+          sfx.beam();
         }else{
           // Restauro del retrogame: giochi veloci e diretti in linea retta
           for(let i=0;i<6;i++){
@@ -982,7 +1002,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.56",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.57",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
