@@ -550,8 +550,8 @@ function drawTitleBackground(){
 }
 const LIGHT_COLORS={
   akihabara:["0,229,255","255,0,128","255,60,60","255,200,0"],
-  dotonbori:["0,229,255","255,220,0","255,0,150","120,255,180"],
-  kabukicho:["255,30,60","255,0,170","0,200,255","255,180,0"]};
+  "dotonbori-ponte":["0,229,255","255,220,0","255,0,150","120,255,180"],
+  "kabukicho-gate":["255,30,60","255,0,170","0,200,255","255,180,0"]};
 function drawSakura(){
   // petali di ciliegio in fiore che cadono, solo al Tempio Sensoji
   ctx.save();
@@ -576,7 +576,7 @@ function drawSakura(){
   ctx.restore();
 }
 function drawStageLights(stageId){
-  if(stageId==="sensoji"){drawSakura();return;}
+  if(stageId&&stageId.indexOf("sensoji")===0){drawSakura();return;}
   const cols=LIGHT_COLORS[stageId]||LIGHT_COLORS.akihabara;
   ctx.save();ctx.globalCompositeOperation="screen";
   for(let i=0;i<16;i++){
@@ -784,7 +784,7 @@ function drawTitle(){
     txt((active?"▶ ":"")+m.label,r.x+34,r.y+r.h/2,27,"#ffffff","left",900,"rgba(0,0,0,.8)");
     txt(m.desc,r.x+r.w-24,r.y+r.h/2,15,"#dfe9ff","right",700,"rgba(0,0,0,.8)");
   });
-  txt("W/S o ↑/↓ per scegliere  •  Invio per iniziare  •  v0.25",W/2,684,17,"rgba(230,236,245,.9)","center",700,"rgba(0,0,0,.85)");
+  txt("W/S o ↑/↓ per scegliere  •  Invio per iniziare  •  v0.26",W/2,684,17,"rgba(230,236,245,.9)","center",700,"rgba(0,0,0,.85)");
 }
 function statBar(x,y,label,val,color){
   txt(label,x,y,14,"#cfe0ff","left",800);ctx.fillStyle="rgba(255,255,255,.14)";rr(x+58,y-7,150,14,7);ctx.fill();
