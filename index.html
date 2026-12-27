@@ -1011,7 +1011,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.60",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.61",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
@@ -1328,10 +1328,9 @@ function step(dtReal){
     }else if(S.phase==="roundEnd"){
       if(S.phaseT>2.7){
         if(S.wins[S.winner]>=2){S.phase="matchEnd";S.phaseT=0;S.announce="";
-          S.fighters[0].x=300;S.fighters[1].x=W-300;
-          S.fighters[0].y=GROUND;S.fighters[1].y=GROUND;
-          S.fighters[0].facing=1;S.fighters[1].facing=-1;
-          S.fighters[0].vx=S.fighters[1].vx=0;}
+          // lo sconfitto resta a terra dove è caduto, non scompare
+          const loser=S.fighters[1-S.winner],winner=S.fighters[S.winner];
+          loser.y=GROUND;loser.vx=loser.vy=0;winner.vx=winner.vy=0;}
         else{S.round++;startRound();}
       }
     }else if(S.phase==="matchEnd"){
