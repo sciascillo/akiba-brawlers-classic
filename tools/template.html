@@ -241,14 +241,15 @@ const MENU=[{mode:"arcade",label:"ARCADE",desc:"Scala tutti gli avversari, final
  {mode:"cpu",label:"VS CPU",desc:"Una sfida singola contro il computer"},
  {mode:"2p",label:"2 GIOCATORI",desc:"Due lottatori sulla stessa tastiera"},
  {mode:"cpucpu",label:"CPU VS CPU",desc:"Guarda le CPU picchiarsi da sole"}];
-function menuRect(i){return{x:W/2-270,y:392+i*62,w:540,h:52};}
+function menuRect(i){return{x:W/2-380,y:238+i*98,w:760,h:84};}
+function toMenu(){S.screen="menu";S.paused=false;S.themeName="";playTrack("musica.mp3");}
 function chooseMode(i){audioInit();sfx.confirm();S.mode=MENU[i].mode;S.arcade=null;toSelect();}
 function arcadeNext(){
   const a=S.arcade;if(!a)return;
   if(S.winner===0&&a.step<a.order.length-1){a.step++;S.chosen[1]=a.order[a.step];
     S.stageIdx=Math.floor(Math.random()*STAGES.length);startMatch(S.chosen[0],S.chosen[1],"arcade");}
   else if(S.winner!==0){startMatch(S.chosen[0],S.chosen[1],"arcade");}
-  else toTitle();
+  else toMenu();
 }
 
 const P1MAP={left:"KeyA",right:"KeyD",jump:"KeyW",crouch:"KeyS",punch:"KeyF",kick:"KeyG",special:"KeyH",taunt:"KeyT"};
@@ -623,7 +624,7 @@ function drawBackground(){
       const floor=ctx.createLinearGradient(0,H-58,0,H);
       floor.addColorStop(0,"rgba(10,8,16,0)");floor.addColorStop(1,"rgba(10,8,16,.92)");
       ctx.fillStyle=floor;ctx.fillRect(0,H-58,W,58);
-    }else if(S.screen==="title"){
+    }else if(S.screen==="title"||S.screen==="menu"){
       drawTitleBackground();
     }else{
       const scale=Math.max(W/img.naturalWidth,H/img.naturalHeight);
@@ -775,16 +776,24 @@ function slash(x,y,w,color){
 }
 function drawTitle(){
   ctx.fillStyle="rgba(5,4,10,.42)";ctx.fillRect(0,0,W,H);
-  slash(-30,120,430,"rgba(225,6,27,.75)");slash(W-400,596,430,"rgba(225,6,27,.75)");
-  drawLogo(W/2,196,720);
+  slash(-30,150,430,"rgba(225,6,27,.75)");slash(W-400,566,430,"rgba(225,6,27,.75)");
+  slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
+  drawLogo(W/2,252,840);
+  if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
+  txt("v0.27",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+}
+function drawMenu(){
+  ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
+  drawLogo(W/2,108,520);
   MENU.forEach((m,i)=>{
     const r=menuRect(i),active=S.menuCursor===i||S.menuHover===i;
-    ctx.fillStyle=active?"rgba(179,13,30,.92)":"rgba(10,10,28,.78)";rr(r.x,r.y,r.w,r.h,12);ctx.fill();
-    ctx.strokeStyle=active?"#ffd21f":"rgba(215,221,232,.5)";ctx.lineWidth=active?4:2;rr(r.x,r.y,r.w,r.h,12);ctx.stroke();
-    txt((active?"▶ ":"")+m.label,r.x+34,r.y+r.h/2,27,"#ffffff","left",900,"rgba(0,0,0,.8)");
-    txt(m.desc,r.x+r.w-24,r.y+r.h/2,15,"#dfe9ff","right",700,"rgba(0,0,0,.8)");
+    ctx.fillStyle=active?"rgba(179,13,30,.94)":"rgba(10,10,28,.82)";rr(r.x,r.y,r.w,r.h,16);ctx.fill();
+    ctx.strokeStyle=active?"#ffd21f":"rgba(215,221,232,.55)";ctx.lineWidth=active?5:3;rr(r.x,r.y,r.w,r.h,16);ctx.stroke();
+    txt(active?"▶":"",r.x+42,r.y+r.h/2,34,"#ffd21f","center",900,"rgba(0,0,0,.8)");
+    txt(m.label,r.x+86,r.y+32,36,"#ffffff","left",900,"rgba(0,0,0,.8)");
+    txt(m.desc,r.x+86,r.y+64,18,"#dfe9ff","left",700,"rgba(0,0,0,.8)");
   });
-  txt("W/S o ↑/↓ per scegliere  •  Invio per iniziare  •  v0.26",W/2,684,17,"rgba(230,236,245,.9)","center",700,"rgba(0,0,0,.85)");
+  txt("W/S o ↑/↓ per scegliere  •  Invio per iniziare  •  Esc = start",W/2,678,18,"rgba(230,236,245,.92)","center",700,"rgba(0,0,0,.85)");
 }
 function statBar(x,y,label,val,color){
   txt(label,x,y,14,"#cfe0ff","left",800);ctx.fillStyle="rgba(255,255,255,.14)";rr(x+58,y-7,150,14,7);ctx.fill();
@@ -960,6 +969,7 @@ function draw(){
   S.floaters.forEach(fl=>{ctx.globalAlpha=clamp(1.2-fl.t,0,1);txt(fl.txt,fl.x,fl.y-fl.t*54,24,fl.color,"center",900,"rgba(0,0,0,.75)");});
   ctx.globalAlpha=1;
   if(S.screen==="title")drawTitle();
+  else if(S.screen==="menu")drawMenu();
   else if(S.screen==="select")drawSelect();
   else if(S.screen==="stage")drawStageSelect();
   else if(S.screen==="versus")drawVersus();
@@ -1005,9 +1015,12 @@ function step(dtReal){
   for(let i=0;i<2;i++){S.comboT[i]-=dt;if(S.comboT[i]<=0)S.combo[i]=0;}
 
   if(S.screen==="title"){
+    if(pressed.has("Enter")||pressed.has("Space")||pressed.has("KeyF")){audioInit();sfx.confirm();toMenu();}
+  }else if(S.screen==="menu"){
     if(pressed.has("KeyW")||pressed.has("ArrowUp")){S.menuCursor=(S.menuCursor+MENU.length-1)%MENU.length;sfx.select();}
     if(pressed.has("KeyS")||pressed.has("ArrowDown")){S.menuCursor=(S.menuCursor+1)%MENU.length;sfx.select();}
     if(pressed.has("Enter")||pressed.has("Space")||pressed.has("KeyF"))chooseMode(S.menuCursor);
+    if(pressed.has("Escape"))toTitle();
   }else if(S.screen==="select"){
     const p2turn=S.selectStep===1&&S.mode==="2p";
     const leftP=p2turn?pressed.has("ArrowLeft"):pressed.has("KeyA");
@@ -1017,7 +1030,7 @@ function step(dtReal){
     if(rightP){S.cursor=(S.cursor+1)%CHARS.length;sfx.select();}
     if(pressed.has("KeyR")&&S.mode!=="2p")chooseChar(Math.floor(Math.random()*CHARS.length));
     else if(okP||pressed.has("Enter"))chooseChar(S.cursor);
-    if(pressed.has("Escape"))toTitle();
+    if(pressed.has("Escape"))toMenu();
   }else if(S.screen==="stage"){
     const n=STAGES.length;
     if(pressed.has("KeyA")||pressed.has("ArrowLeft")){S.stageCursor=(S.stageCursor+n-1)%n;sfx.select();}
@@ -1074,7 +1087,7 @@ btnFull.addEventListener('click',()=>{const w=document.getElementById('wrap');if
 function canvasPos(e){const r=canvas.getBoundingClientRect();
   return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
 canvas.addEventListener('mousemove',e=>{const p=canvasPos(e);S.hover=-1;S.menuHover=-1;
-  if(S.screen==="title")MENU.forEach((m,i)=>{const r=menuRect(i);
+  if(S.screen==="menu")MENU.forEach((m,i)=>{const r=menuRect(i);
     if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h){S.menuHover=i;S.menuCursor=i;}});
   if(S.screen==="select")CHARS.forEach((c,i)=>{const r=cardRect(i);
     if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h)S.hover=i;});
@@ -1083,7 +1096,8 @@ canvas.addEventListener('mousemove',e=>{const p=canvasPos(e);S.hover=-1;S.menuHo
     if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h)S.stageHover=i;});});
 canvas.addEventListener('click',e=>{
   audioInit();S.started=true;const p=canvasPos(e);
-  if(S.screen==="title"){let hit=-1;MENU.forEach((m,i)=>{const r=menuRect(i);
+  if(S.screen==="title"){audioInit();sfx.confirm();toMenu();return;}
+  if(S.screen==="menu"){let hit=-1;MENU.forEach((m,i)=>{const r=menuRect(i);
     if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h)hit=i;});
     if(hit>=0)chooseMode(hit);return;}
   if(S.screen==="select"){CHARS.forEach((c,i)=>{const r=cardRect(i);
@@ -1133,7 +1147,7 @@ function loop(ts){const dt=lastTs?(ts-lastTs)/1000:.016;lastTs=ts;step(dt);draw(
   if(typeof requestAnimationFrame==="function")requestAnimationFrame(loop);}
 draw();startBgm();
 if(typeof requestAnimationFrame==="function")requestAnimationFrame(loop);
-window.SMF={S,CHARS,STAGES,MENU,chooseMode,arcadeNext,startMatch,startRound,toSelect,toTitle,toStageSelect,chooseStage,step,draw,setKey,chooseChar,frameFor};
+window.SMF={S,CHARS,STAGES,MENU,chooseMode,arcadeNext,startMatch,startRound,toSelect,toTitle,toMenu,toStageSelect,chooseStage,step,draw,setKey,chooseChar,frameFor};
 </script>
 </body>
 </html>
