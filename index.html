@@ -612,7 +612,7 @@ function drawOdaiba(bx,by,bw,bh){
       for(let i=0;i<16;i++){
         const seed=Math.floor(S.time*7)*31+i*97;
         if((seed*2654435761>>>0)%100<34){
-          const x=W*.22+(seed*73)%(W*.56),y=H*.88-15-((seed*41)%Math.max(40,ch-20)),r=7+((seed*13)%12);
+          const x=W*.22+(seed*73)%(W*.56),y=by+bh*.88-15-((seed*41)%Math.max(40,ch-20)),r=7+((seed*13)%12);
           ctx.beginPath();ctx.moveTo(x-r*1.6,y);ctx.lineTo(x+r*1.6,y);
           ctx.moveTo(x,y-r*1.6);ctx.lineTo(x,y+r*1.6);ctx.stroke();
           ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(x,y,2.5,0,7);ctx.fill();
@@ -621,7 +621,7 @@ function drawOdaiba(bx,by,bw,bh){
       ctx.restore();
     }
     ctx.save();ctx.globalAlpha=crowdA;
-    ctx.drawImage(ODAIBA_CROWD,(W-cw)/2,H*.88-ch,cw,ch);ctx.restore();
+    ctx.drawImage(ODAIBA_CROWD,(W-cw)/2,by+bh*.88-ch,cw,ch);ctx.restore();
   }
 }
 function drawOdaibaForeground(){
@@ -982,7 +982,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.52",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.53",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
