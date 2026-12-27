@@ -550,10 +550,33 @@ function drawTitleBackground(){
 }
 const LIGHT_COLORS={
   akihabara:["0,229,255","255,0,128","255,60,60","255,200,0"],
-  sensoji:["255,150,40","255,70,40","255,210,120"],
   dotonbori:["0,229,255","255,220,0","255,0,150","120,255,180"],
   kabukicho:["255,30,60","255,0,170","0,200,255","255,180,0"]};
+function drawSakura(){
+  // petali di ciliegio in fiore che cadono, solo al Tempio Sensoji
+  ctx.save();
+  for(let i=0;i<46;i++){
+    const seed=i*97.31;
+    const fall=26+(i%5)*9, sway=26+(i%4)*14;
+    const y=((seed*13+S.time*fall)%(H+60))-30;
+    const x=((seed*71)%(W+80))-40+Math.sin(S.time*.9+seed)*sway+S.time*7%(W+80)*0;
+    const r=5+(i%4)*2.2, rot=S.time*(.7+(i%3)*.35)+seed;
+    const a=.5+.4*Math.sin(S.time*1.7+seed*3);
+    ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.globalAlpha=Math.max(.25,a);
+    ctx.fillStyle=i%3===0?"#ffd7e6":(i%3===1?"#ffb7d1":"#fff0f5");
+    ctx.beginPath();
+    ctx.moveTo(0,-r);ctx.quadraticCurveTo(r*.95,-r*.25,r*.45,r*.8);
+    ctx.quadraticCurveTo(0,r*1.15,-r*.45,r*.8);
+    ctx.quadraticCurveTo(-r*.95,-r*.25,0,-r);
+    ctx.fill();
+    ctx.fillStyle="rgba(226,110,150,.55)";
+    ctx.beginPath();ctx.ellipse(0,r*.25,r*.28,r*.5,0,0,7);ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
 function drawStageLights(stageId){
+  if(stageId==="sensoji"){drawSakura();return;}
   const cols=LIGHT_COLORS[stageId]||LIGHT_COLORS.akihabara;
   ctx.save();ctx.globalCompositeOperation="screen";
   for(let i=0;i<16;i++){
@@ -761,7 +784,7 @@ function drawTitle(){
     txt((active?"▶ ":"")+m.label,r.x+34,r.y+r.h/2,27,"#ffffff","left",900,"rgba(0,0,0,.8)");
     txt(m.desc,r.x+r.w-24,r.y+r.h/2,15,"#dfe9ff","right",700,"rgba(0,0,0,.8)");
   });
-  txt("W/S o ↑/↓ per scegliere  •  Invio per iniziare  •  v0.24",W/2,684,17,"rgba(230,236,245,.9)","center",700,"rgba(0,0,0,.85)");
+  txt("W/S o ↑/↓ per scegliere  •  Invio per iniziare  •  v0.25",W/2,684,17,"rgba(230,236,245,.9)","center",700,"rgba(0,0,0,.85)");
 }
 function statBar(x,y,label,val,color){
   txt(label,x,y,14,"#cfe0ff","left",800);ctx.fillStyle="rgba(255,255,255,.14)";rr(x+58,y-7,150,14,7);ctx.fill();
