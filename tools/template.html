@@ -534,8 +534,8 @@ function drawStageLights(stageId){
     const pulse=(.55+.45*Math.sin(S.time*(1.6+(i%4)*.5)+seed))*flick;
     const r=42+(i%5)*22, c=cols[i%cols.length];
     const g=ctx.createRadialGradient(x,y,0,x,y,r);
-    g.addColorStop(0,`rgba(${c},${.20*pulse})`);
-    g.addColorStop(.45,`rgba(${c},${.07*pulse})`);
+    g.addColorStop(0,`rgba(${c},${.34*pulse})`);
+    g.addColorStop(.45,`rgba(${c},${.13*pulse})`);
     g.addColorStop(1,`rgba(${c},0)`);
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
     ctx.fillStyle=`rgba(255,255,255,${.35*pulse})`;
@@ -545,7 +545,7 @@ function drawStageLights(stageId){
   const sx=((S.time*90)%(W+700))-350;
   const sweep=ctx.createLinearGradient(sx,0,sx+260,0);
   sweep.addColorStop(0,"rgba(255,255,255,0)");
-  sweep.addColorStop(.5,"rgba(190,220,255,.055)");
+  sweep.addColorStop(.5,"rgba(190,220,255,.10)");
   sweep.addColorStop(1,"rgba(255,255,255,0)");
   ctx.fillStyle=sweep;ctx.fillRect(sx,0,260,H);
   ctx.restore();
@@ -728,7 +728,7 @@ function drawTitle(){
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
   txt(S.mode==="cpu"?"MODALITÀ: VS CPU":(S.mode==="cpucpu"?"MODALITÀ: CPU VS CPU":"MODALITÀ: 2 GIOCATORI"),W/2,644,22,"#d7dde8","center",900,"rgba(0,0,0,.85)");
-  txt("v0.18",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.19",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function statBar(x,y,label,val,color){
   txt(label,x,y,14,"#cfe0ff","left",800);ctx.fillStyle="rgba(255,255,255,.14)";rr(x+58,y-7,150,14,7);ctx.fill();
@@ -848,7 +848,7 @@ function drawVersus(){
 const BTN_REMATCH={x:W/2-250,y:508,w:230,h:58},BTN_SELECT={x:W/2+20,y:508,w:230,h:58};
 function drawButton(r,label,color){ctx.fillStyle="rgba(10,10,36,.94)";rr(r.x,r.y,r.w,r.h,14);ctx.fill();
   ctx.strokeStyle=color;ctx.lineWidth=3;rr(r.x,r.y,r.w,r.h,14);ctx.stroke();txt(label,r.x+r.w/2,r.y+r.h/2,23,"#fff","center",900);}
-const EYES_FOCAL={sciascillo:.63,bass:.615,zechs:.615};
+const EYES_FOCAL={sciascillo:.575,bass:.57,zechs:.57};
 function drawEyesCentered(img,charId,y,bh){
   const sc=Math.max(W*1.3/img.naturalWidth,bh/img.naturalHeight);
   const dw=img.naturalWidth*sc,dh=img.naturalHeight*sc;
