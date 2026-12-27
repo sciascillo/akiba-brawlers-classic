@@ -89,9 +89,6 @@
 </div>
 
 <div id="bar">
-  <button id="modeCpu" class="on">VS CPU</button>
-  <button id="mode2p">2 GIOCATORI</button>
-  <button id="modeCpuCpu">CPU VS CPU</button>
   <button id="btnSound">AUDIO: ON</button>
   <button id="btnPause">⏸ PAUSA</button>
   <button id="btnFull">SCHERMO INTERO</button>
@@ -103,7 +100,7 @@
   Accovacciato + pugno/calcio = colpi bassi e spazzata. Puoi colpire anche in salto.
 </div>
 
-<footer>Akiba Brawlers — stage e sprite dei personaggi forniti da Francesco.<br>Motore, animazioni ed effetti creati per questo progetto. Musiche fornite da Francesco: «Burro d'aracnidi — Start Song» e i temi di sciascillo, Bass e Zechs.</footer>
+<footer>Akiba Brawlers — stage e sprite dei personaggi forniti da Francesco.<br>Motore, animazioni ed effetti creati per questo progetto. Musiche fornite da Francesco: «Burro d'aracnidi — Start Song», «Select Your Challenger» e i temi dei lottatori.</footer>
 
 <script>
 "use strict";
@@ -172,7 +169,7 @@ const CHARS=[
 const S={screen:"title",mode:"cpu",time:0,phase:"intro",phaseT:0,round:1,wins:[0,0],timer:60,
   fighters:[],projectiles:[],beams:[],particles:[],floaters:[],shake:0,hitstop:0,slow:0,paused:false,muted:false,
   selectStep:0,cursor:0,chosen:[-1,-1],hover:-1,stageIdx:0,stageCursor:0,stageHover:-1,winner:-1,announce:"",announceT:0,
-  combo:[0,0],comboT:[0,0],cutin:null,musicStep:0,musicT:0,started:false,cam:0};
+  combo:[0,0],comboT:[0,0],cutin:null,musicStep:0,musicT:0,started:false,cam:0,menuCursor:0,menuHover:-1,arcade:null};
 const keys=new Set(),pressed=new Set();
 function setKey(code,down){ if(down){ if(!keys.has(code))pressed.add(code); keys.add(code);} else keys.delete(code); }
 
@@ -238,7 +235,21 @@ function startRound(){
   announce("ROUND "+S.round);
 }
 function announce(txt){S.announce=txt;S.announceT=0;}
-function toSelect(){S.screen="select";S.selectStep=0;S.cursor=0;S.chosen=[-1,-1];S.paused=false;S.themeName="";playTrack("musica.mp3");}
+function toSelect(){S.screen="select";S.selectStep=0;S.cursor=0;S.chosen=[-1,-1];S.paused=false;S.themeName="";playTrack("musica-selezione.mp3");}
+function toTitle(){S.screen="title";S.paused=false;S.themeName="";playTrack("musica.mp3");}
+const MENU=[{mode:"arcade",label:"ARCADE",desc:"Scala tutti gli avversari, finale contro te stesso"},
+ {mode:"cpu",label:"VS CPU",desc:"Una sfida singola contro il computer"},
+ {mode:"2p",label:"2 GIOCATORI",desc:"Due lottatori sulla stessa tastiera"},
+ {mode:"cpucpu",label:"CPU VS CPU",desc:"Guarda le CPU picchiarsi da sole"}];
+function menuRect(i){return{x:W/2-270,y:392+i*62,w:540,h:52};}
+function chooseMode(i){audioInit();sfx.confirm();S.mode=MENU[i].mode;S.arcade=null;toSelect();}
+function arcadeNext(){
+  const a=S.arcade;if(!a)return;
+  if(S.winner===0&&a.step<a.order.length-1){a.step++;S.chosen[1]=a.order[a.step];
+    S.stageIdx=Math.floor(Math.random()*STAGES.length);startMatch(S.chosen[0],S.chosen[1],"arcade");}
+  else if(S.winner!==0){startMatch(S.chosen[0],S.chosen[1],"arcade");}
+  else toTitle();
+}
 
 const P1MAP={left:"KeyA",right:"KeyD",jump:"KeyW",crouch:"KeyS",punch:"KeyF",kick:"KeyG",special:"KeyH",taunt:"KeyT"};
 const P2MAP={left:"ArrowLeft",right:"ArrowRight",jump:"ArrowUp",crouch:"ArrowDown",punch:"Comma",kick:"Period",special:"Slash",taunt:"KeyL"};
@@ -741,12 +752,16 @@ function slash(x,y,w,color){
 }
 function drawTitle(){
   ctx.fillStyle="rgba(5,4,10,.42)";ctx.fillRect(0,0,W,H);
-  slash(-30,150,430,"rgba(225,6,27,.75)");slash(W-400,566,430,"rgba(225,6,27,.75)");
-  slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
-  drawLogo(W/2,252,840);
-  if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt(S.mode==="cpu"?"MODALITÀ: VS CPU":(S.mode==="cpucpu"?"MODALITÀ: CPU VS CPU":"MODALITÀ: 2 GIOCATORI"),W/2,644,22,"#d7dde8","center",900,"rgba(0,0,0,.85)");
-  txt("v0.23",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  slash(-30,120,430,"rgba(225,6,27,.75)");slash(W-400,596,430,"rgba(225,6,27,.75)");
+  drawLogo(W/2,196,720);
+  MENU.forEach((m,i)=>{
+    const r=menuRect(i),active=S.menuCursor===i||S.menuHover===i;
+    ctx.fillStyle=active?"rgba(179,13,30,.92)":"rgba(10,10,28,.78)";rr(r.x,r.y,r.w,r.h,12);ctx.fill();
+    ctx.strokeStyle=active?"#ffd21f":"rgba(215,221,232,.5)";ctx.lineWidth=active?4:2;rr(r.x,r.y,r.w,r.h,12);ctx.stroke();
+    txt((active?"▶ ":"")+m.label,r.x+34,r.y+r.h/2,27,"#ffffff","left",900,"rgba(0,0,0,.8)");
+    txt(m.desc,r.x+r.w-24,r.y+r.h/2,15,"#dfe9ff","right",700,"rgba(0,0,0,.8)");
+  });
+  txt("W/S o ↑/↓ per scegliere  •  Invio per iniziare  •  v0.24",W/2,684,17,"rgba(230,236,245,.9)","center",700,"rgba(0,0,0,.85)");
 }
 function statBar(x,y,label,val,color){
   txt(label,x,y,14,"#cfe0ff","left",800);ctx.fillStyle="rgba(255,255,255,.14)";rr(x+58,y-7,150,14,7);ctx.fill();
@@ -783,7 +798,7 @@ function drawSelect(){
     ctx.globalAlpha=.25+((i*37)%70)/100;ctx.fillRect(sx,sy,i%5===0?3:2,i%5===0?3:2);}
   ctx.globalAlpha=1;
   txt("SELECT",W/2,40,44,"#ffd21f","center",900,"#8f0a18");
-  const who=S.mode==="cpucpu"?(S.selectStep===0?"SCEGLI LA CPU 1":"SCEGLI LA CPU 2"):(S.selectStep===0?"GIOCATORE 1":(S.mode==="cpu"?"SCEGLI L'AVVERSARIO CPU":"GIOCATORE 2"));
+  const who=S.mode==="arcade"?"ARCADE — SCEGLI IL TUO LOTTATORE":(S.mode==="cpucpu"?(S.selectStep===0?"SCEGLI LA CPU 1":"SCEGLI LA CPU 2"):(S.selectStep===0?"GIOCATORE 1":(S.mode==="cpu"?"SCEGLI L'AVVERSARIO CPU":"GIOCATORE 2")));
   txt(who,W/2,80,19,S.selectStep===0?"#ff5b6a":"#d7dde8","center",900,"rgba(0,0,0,.85)");
   const leftIdx=S.selectStep===0?S.cursor:S.chosen[0];
   const rightIdx=S.selectStep===1?S.cursor:(S.chosen[1]>=0?S.chosen[1]:(S.cursor+1)%CHARS.length);
@@ -856,6 +871,7 @@ function drawVersus(){
   txt(b.c.title,950,180,22,"#fff","center",800,"rgba(0,0,0,.8)");
   const s=1+Math.sin(S.time*8)*.05;ctx.save();ctx.translate(W/2,320);ctx.scale(s,s);ctx.rotate(-.06);
   txt("VS",0,0,118,"#ff2233","center",900,"#ffffff");ctx.restore();
+  if(S.mode==="arcade"&&S.arcade)txt("ARCADE — TAPPA "+(S.arcade.step+1)+" / "+S.arcade.order.length,W/2,398,24,"#ffd21f","center",900,"rgba(0,0,0,.85)");
   if(S.themeName)txt("♪ TEMA: "+S.themeName.toUpperCase(),W/2,438,26,"#ffb3ba","center",900,"rgba(0,0,0,.85)");
   txt("STAGE — "+currentStage().name.toUpperCase()+(currentStage().sub?" • "+currentStage().sub:""),W/2,664,27,"#fff","center",900,"rgba(0,0,0,.85)");
 }
@@ -885,8 +901,12 @@ function drawMatchEnd(){
   txt(w.c.name+" VINCE!",W/2,272,60,"#ff2233","center",900,"#ffffff");
   txt("«"+w.c.quote+"»",W/2,348,27,"#fff","center",700);
   txt("Round vinti: "+S.wins[0]+" — "+S.wins[1]+"   •   "+currentStage().name+" resta sua, per ora.",W/2,402,20,"#c9d2e0","center",600);
-  txt("Invio = rivincita      Esc/Q = selezione",W/2,462,19,"#aab4c4","center",600);
-  drawButton(BTN_REMATCH,"RIVINCITA","#ff2233");drawButton(BTN_SELECT,"SELEZIONE","#d7dde8");
+  const arc=S.mode==="arcade"&&S.arcade;
+  const arcDone=arc&&S.winner===0&&S.arcade.step>=S.arcade.order.length-1;
+  if(arcDone)txt("CAMPIONE DI AKIHABARA!",W/2,436,26,"#ffd21f","center",900,"#8f0a18");
+  else if(arc)txt("Arcade — tappa "+(S.arcade.step+1)+" / "+S.arcade.order.length,W/2,436,20,"#ffd21f","center",800);
+  txt(arc?(arcDone?"Invio = menu      Esc/Q = selezione":(S.winner===0?"Invio = prossimo avversario      Esc/Q = selezione":"Invio = riprova      Esc/Q = selezione")):"Invio = rivincita      Esc/Q = selezione",W/2,468,19,"#aab4c4","center",600);
+  drawButton(BTN_REMATCH,arc?(arcDone?"MENU":(S.winner===0?"PROSSIMO":"RIPROVA")):"RIVINCITA","#ff2233");drawButton(BTN_SELECT,"SELEZIONE","#d7dde8");
 }
 function drawCutin(){
   if(!S.cutin)return;
@@ -931,6 +951,11 @@ function draw(){
 /* ---------- Aggiornamento ---------- */
 function chooseChar(i){
   audioInit();sfx.confirm();
+  if(S.mode==="arcade"){
+    const others=CHARS.map((c,j)=>j).filter(j=>j!==i).sort(()=>Math.random()-.5);
+    S.arcade={step:0,order:others.concat([i])};
+    S.chosen=[i,S.arcade.order[0]];toStageSelect();return;
+  }
   if(S.selectStep===0){S.chosen[0]=i;S.selectStep=1;S.cursor=(i+1)%CHARS.length;}
   else{S.chosen[1]=i;toStageSelect();}
 }
@@ -957,7 +982,9 @@ function step(dtReal){
   for(let i=0;i<2;i++){S.comboT[i]-=dt;if(S.comboT[i]<=0)S.combo[i]=0;}
 
   if(S.screen==="title"){
-    if(pressed.has("Enter")||pressed.has("Space")){audioInit();sfx.confirm();toSelect();}
+    if(pressed.has("KeyW")||pressed.has("ArrowUp")){S.menuCursor=(S.menuCursor+MENU.length-1)%MENU.length;sfx.select();}
+    if(pressed.has("KeyS")||pressed.has("ArrowDown")){S.menuCursor=(S.menuCursor+1)%MENU.length;sfx.select();}
+    if(pressed.has("Enter")||pressed.has("Space")||pressed.has("KeyF"))chooseMode(S.menuCursor);
   }else if(S.screen==="select"){
     const p2turn=S.selectStep===1&&S.mode==="2p";
     const leftP=p2turn?pressed.has("ArrowLeft"):pressed.has("KeyA");
@@ -967,7 +994,7 @@ function step(dtReal){
     if(rightP){S.cursor=(S.cursor+1)%CHARS.length;sfx.select();}
     if(pressed.has("KeyR")&&S.mode!=="2p")chooseChar(Math.floor(Math.random()*CHARS.length));
     else if(okP||pressed.has("Enter"))chooseChar(S.cursor);
-    if(pressed.has("Escape"))S.screen="title";
+    if(pressed.has("Escape"))toTitle();
   }else if(S.screen==="stage"){
     const n=STAGES.length;
     if(pressed.has("KeyA")||pressed.has("ArrowLeft")){S.stageCursor=(S.stageCursor+n-1)%n;sfx.select();}
@@ -998,7 +1025,7 @@ function step(dtReal){
         else{S.round++;startRound();}
       }
     }else if(S.phase==="matchEnd"){
-      if(pressed.has("Enter"))startMatch(S.chosen[0],S.chosen[1],S.mode);
+      if(pressed.has("Enter")){if(S.mode==="arcade")arcadeNext();else startMatch(S.chosen[0],S.chosen[1],S.mode);}
       if(pressed.has("Escape"))toSelect();
     }
     if(S.screen==="fight"&&S.fighters.length===2){
@@ -1014,22 +1041,18 @@ function step(dtReal){
 }
 
 /* ---------- Controlli DOM ---------- */
-const btnCpu=document.getElementById('modeCpu'),btn2p=document.getElementById('mode2p'),btnCpuCpu=document.getElementById('modeCpuCpu'),
-      btnSound=document.getElementById('btnSound'),btnFull=document.getElementById('btnFull');
-function setMode(m){S.mode=m;btnCpu.classList.toggle('on',m==="cpu");btn2p.classList.toggle('on',m==="2p");btnCpuCpu.classList.toggle('on',m==="cpucpu");
-  if(S.screen==="fight"||S.screen==="versus")toSelect();}
+const btnSound=document.getElementById('btnSound'),btnFull=document.getElementById('btnFull');
 function toggleMute(){S.muted=!S.muted;btnSound.textContent="AUDIO: "+(S.muted?"OFF":"ON");
   if(master)master.gain.value=S.muted?0:.5;
   if(bgm)bgm.muted=S.muted;
   if(!S.muted)startBgm();}
-btnCpu.addEventListener('click',()=>{audioInit();setMode("cpu");});
-btn2p.addEventListener('click',()=>{audioInit();setMode("2p");});
-btnCpuCpu.addEventListener('click',()=>{audioInit();setMode("cpucpu");});
 btnSound.addEventListener('click',()=>{audioInit();toggleMute();});
 btnFull.addEventListener('click',()=>{const w=document.getElementById('wrap');if(w.requestFullscreen)w.requestFullscreen();});
 function canvasPos(e){const r=canvas.getBoundingClientRect();
   return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
-canvas.addEventListener('mousemove',e=>{const p=canvasPos(e);S.hover=-1;
+canvas.addEventListener('mousemove',e=>{const p=canvasPos(e);S.hover=-1;S.menuHover=-1;
+  if(S.screen==="title")MENU.forEach((m,i)=>{const r=menuRect(i);
+    if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h){S.menuHover=i;S.menuCursor=i;}});
   if(S.screen==="select")CHARS.forEach((c,i)=>{const r=cardRect(i);
     if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h)S.hover=i;});
   S.stageHover=-1;
@@ -1037,7 +1060,9 @@ canvas.addEventListener('mousemove',e=>{const p=canvasPos(e);S.hover=-1;
     if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h)S.stageHover=i;});});
 canvas.addEventListener('click',e=>{
   audioInit();S.started=true;const p=canvasPos(e);
-  if(S.screen==="title"){sfx.confirm();toSelect();return;}
+  if(S.screen==="title"){let hit=-1;MENU.forEach((m,i)=>{const r=menuRect(i);
+    if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h)hit=i;});
+    if(hit>=0)chooseMode(hit);return;}
   if(S.screen==="select"){CHARS.forEach((c,i)=>{const r=cardRect(i);
     if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h)chooseChar(i);});return;}
   if(S.screen==="stage"){STAGES.forEach((st,i)=>{const r=stageRect(i);
@@ -1045,7 +1070,7 @@ canvas.addEventListener('click',e=>{
   if(S.screen==="versus"){startRound();return;}
   if(S.screen==="fight"&&S.phase==="matchEnd"){
     const inBtn=b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h;
-    if(inBtn(BTN_REMATCH))startMatch(S.chosen[0],S.chosen[1],S.mode);
+    if(inBtn(BTN_REMATCH)){if(S.mode==="arcade")arcadeNext();else startMatch(S.chosen[0],S.chosen[1],S.mode);}
     else if(inBtn(BTN_SELECT))toSelect();
   }
 });
@@ -1085,7 +1110,7 @@ function loop(ts){const dt=lastTs?(ts-lastTs)/1000:.016;lastTs=ts;step(dt);draw(
   if(typeof requestAnimationFrame==="function")requestAnimationFrame(loop);}
 draw();startBgm();
 if(typeof requestAnimationFrame==="function")requestAnimationFrame(loop);
-window.SMF={S,CHARS,STAGES,startMatch,startRound,toSelect,toStageSelect,chooseStage,step,draw,setKey,chooseChar,frameFor};
+window.SMF={S,CHARS,STAGES,MENU,chooseMode,arcadeNext,startMatch,startRound,toSelect,toTitle,toStageSelect,chooseStage,step,draw,setKey,chooseChar,frameFor};
 </script>
 </body>
 </html>

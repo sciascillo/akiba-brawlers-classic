@@ -151,5 +151,15 @@ check('draw() fine partita con occhi vincitore senza errori', true);
 SMF.draw();
 check('draw() senza errori', true);
 
+// 12) Menu interno + Arcade: scala avversari, finale mirror
+SMF.toTitle(); SMF.draw();
+check('menu interno disegnato', SMF.MENU.length === 4 && SMF.MENU[0].mode === 'arcade');
+SMF.chooseMode(0); SMF.chooseChar(3);
+check('arcade: 4 tappe, finale mirror', S.arcade.order.length === 4 && S.arcade.order[3] === 3 && S.screen === 'stage');
+SMF.chooseStage(0);
+check('arcade: prima tappa in versus', S.screen === 'versus' && S.mode === 'arcade');
+S.winner = 0; SMF.arcadeNext();
+check('arcade: avanza alla tappa 2', S.arcade.step === 1 && S.chosen[1] === S.arcade.order[1]);
+
 console.log(failures === 0 ? '\nTUTTI I TEST SUPERATI' : '\n' + failures + ' TEST FALLITI');
 process.exit(failures ? 1 : 0);
