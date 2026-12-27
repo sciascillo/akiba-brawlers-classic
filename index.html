@@ -669,7 +669,7 @@ function drawTitle(){
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
   txt(S.mode==="cpu"?"MODALITÀ: VS CPU":(S.mode==="cpucpu"?"MODALITÀ: CPU VS CPU":"MODALITÀ: 2 GIOCATORI"),W/2,644,22,"#d7dde8","center",900,"rgba(0,0,0,.85)");
-  txt("v0.16",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.17",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function statBar(x,y,label,val,color){
   txt(label,x,y,14,"#cfe0ff","left",800);ctx.fillStyle="rgba(255,255,255,.14)";rr(x+58,y-7,150,14,7);ctx.fill();
@@ -789,15 +789,22 @@ function drawVersus(){
 const BTN_REMATCH={x:W/2-250,y:508,w:230,h:58},BTN_SELECT={x:W/2+20,y:508,w:230,h:58};
 function drawButton(r,label,color){ctx.fillStyle="rgba(10,10,36,.94)";rr(r.x,r.y,r.w,r.h,14);ctx.fill();
   ctx.strokeStyle=color;ctx.lineWidth=3;rr(r.x,r.y,r.w,r.h,14);ctx.stroke();txt(label,r.x+r.w/2,r.y+r.h/2,23,"#fff","center",900);}
+const EYES_FOCAL={sciascillo:.63,bass:.615,zechs:.615};
+function drawEyesCentered(img,charId,y,bh){
+  const sc=Math.max(W*1.3/img.naturalWidth,bh/img.naturalHeight);
+  const dw=img.naturalWidth*sc,dh=img.naturalHeight*sc;
+  let dx=W/2-(EYES_FOCAL[charId]||.5)*dw;
+  dx=Math.max(W-dw,Math.min(0,dx));
+  ctx.save();ctx.beginPath();ctx.rect(0,y,W,bh);ctx.clip();
+  ctx.drawImage(img,dx,y+(bh-dh)/2,dw,dh);ctx.restore();
+}
 function drawMatchEnd(){
   const w=S.fighters[S.winner];if(!w)return;
   ctx.fillStyle="rgba(5,4,24,.52)";ctx.fillRect(0,0,W,H);
   const eyes=EYES[w.c.id];
   if(eyes&&eyes.complete&&eyes.naturalWidth){
-    const bh=168,sc=Math.max(W/eyes.naturalWidth,bh/eyes.naturalHeight);
-    ctx.save();ctx.beginPath();ctx.rect(0,0,W,bh);ctx.clip();
-    ctx.drawImage(eyes,(W-eyes.naturalWidth*sc)/2,(bh-eyes.naturalHeight*sc)/2,
-      eyes.naturalWidth*sc,eyes.naturalHeight*sc);ctx.restore();
+    const bh=168;
+    drawEyesCentered(eyes,w.c.id,0,bh);
     ctx.fillStyle="#e1061b";ctx.fillRect(0,bh,W,6);
   }
   ctx.fillStyle="rgba(14,8,12,.97)";rr(W/2-360,196,720,410,24);ctx.fill();
@@ -817,13 +824,7 @@ function drawCutin(){
   ctx.save();ctx.globalAlpha=clamp(p*1.4,0,1);
   ctx.translate(off,0);
   ctx.fillStyle="#0a0a10";ctx.fillRect(-40,y-8,bw+80,bh+16);
-  if(img&&img.complete&&img.naturalWidth){
-    const sc=Math.max(bw/img.naturalWidth,bh/img.naturalHeight);
-    ctx.save();ctx.beginPath();ctx.rect(0,y,bw,bh);ctx.clip();
-    ctx.drawImage(img,(bw-img.naturalWidth*sc)/2,y+(bh-img.naturalHeight*sc)/2,
-      img.naturalWidth*sc,img.naturalHeight*sc);
-    ctx.restore();
-  }
+  if(img&&img.complete&&img.naturalWidth)drawEyesCentered(img,c.id,y,bh);
   ctx.fillStyle="#e1061b";ctx.fillRect(-40,y-8,bw+80,6);ctx.fillRect(-40,y+bh+2,bw+80,6);
   txt(c.name.toUpperCase()+" — "+c.special.toUpperCase(),W/2,y+bh+44,34,"#ffffff","center",900,"#8f0a18");
   ctx.restore();
@@ -916,7 +917,11 @@ function step(dtReal){
       if(S.timer<=0){S.timer=0;endRound(S.fighters[0].hp>=S.fighters[1].hp?0:1,false);}
     }else if(S.phase==="roundEnd"){
       if(S.phaseT>2.7){
-        if(S.wins[S.winner]>=2){S.phase="matchEnd";S.phaseT=0;S.announce="";}
+        if(S.wins[S.winner]>=2){S.phase="matchEnd";S.phaseT=0;S.announce="";
+          S.fighters[0].x=300;S.fighters[1].x=W-300;
+          S.fighters[0].y=GROUND;S.fighters[1].y=GROUND;
+          S.fighters[0].facing=1;S.fighters[1].facing=-1;
+          S.fighters[0].vx=S.fighters[1].vx=0;}
         else{S.round++;startRound();}
       }
     }else if(S.phase==="matchEnd"){
