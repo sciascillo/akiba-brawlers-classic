@@ -619,8 +619,30 @@ function drawSakura(){
   }
   ctx.restore();
 }
+function drawLanterns(){
+  // lanterne giapponesi di Mitaka: alone caldo pulsante + riflesso a terra
+  const L=[[282,345,120],[755,314,130],[1027,412,95],[555,386,55],[470,372,42]];
+  ctx.save();ctx.globalCompositeOperation="screen";
+  L.forEach((l,i)=>{
+    const flick=.82+.18*Math.sin(S.time*7+i*2.7)*Math.sin(S.time*3.1+i);
+    const pulse=(.72+.28*Math.sin(S.time*1.8+i*1.9))*flick;
+    const g=ctx.createRadialGradient(l[0],l[1],0,l[0],l[1],l[2]);
+    g.addColorStop(0,"rgba(255,170,60,"+(.55*pulse)+")");
+    g.addColorStop(.35,"rgba(255,110,30,"+(.26*pulse)+")");
+    g.addColorStop(1,"rgba(255,80,20,0)");
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(l[0],l[1],l[2],0,7);ctx.fill();
+    ctx.fillStyle="rgba(255,230,180,"+(.75*pulse)+")";
+    ctx.beginPath();ctx.ellipse(l[0],l[1],7,11,0,0,7);ctx.fill();
+    const gy=640+(l[1]-300)*.22;
+    const rg=ctx.createRadialGradient(l[0],gy,0,l[0],gy,l[2]*.9);
+    rg.addColorStop(0,"rgba(255,140,50,"+(.20*pulse)+")");rg.addColorStop(1,"rgba(255,140,50,0)");
+    ctx.fillStyle=rg;ctx.beginPath();ctx.ellipse(l[0],gy,l[2]*.9,l[2]*.24,0,0,7);ctx.fill();
+  });
+  ctx.restore();
+}
 function drawStageLights(stageId){
   if(stageId&&stageId.indexOf("sensoji")===0){drawSakura();return;}
+  if(stageId==="mitaka"){drawLanterns();return;}
   const cols=LIGHT_COLORS[stageId]||LIGHT_COLORS.akihabara;
   ctx.save();ctx.globalCompositeOperation="screen";
   for(let i=0;i<16;i++){
@@ -879,7 +901,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.41",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.42",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);

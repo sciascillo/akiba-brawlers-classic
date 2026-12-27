@@ -44,5 +44,12 @@
       1344,
       756
     ]
+  },
+  {
+    "id": "mitaka",
+    "name": "Mitaka",
+    "sub": "三鷹 • TOKYO",
+    "desc": "La via delle lanterne al tramonto.",
+    "file": "assets/stages/mitaka.jpg"
   }
 ]
