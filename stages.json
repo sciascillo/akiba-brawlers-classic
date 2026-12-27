@@ -51,12 +51,5 @@
     "sub": "三鷹 • TOKYO",
     "desc": "La via delle lanterne al tramonto.",
     "file": "assets/stages/mitaka.jpg"
-  },
-  {
-    "id": "odaiba",
-    "name": "Odaiba - Diver City",
-    "sub": "お台場 • TOKYO",
-    "desc": "Il Gundam si trasforma davanti al Diver City.",
-    "file": "assets/stages/odaiba-4.jpg"
   }
 ]
