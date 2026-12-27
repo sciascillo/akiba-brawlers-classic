@@ -119,6 +119,8 @@ const ATLAS=__ATLAS_JSON__;
 const sprMirrorImg=new Image(); sprMirrorImg.src="__SPRITES_MIRROR_DATA__";
 const ATLAS_MIRROR=__ATLAS_MIRROR_JSON__;
 const PORTRAITS={},EYES={};
+const maidImg=new Image();maidImg.src="assets/maids.png";
+const MAIDS=[[9, 0, 121, 210], [154, 0, 111, 210], [302, 0, 95, 210], [446, 0, 88, 210], [590, 0, 79, 210], [704, 0, 132, 210], [846, 0, 128, 210], [0, 214, 140, 206], [162, 210, 97, 210], [280, 217, 140, 203], [421, 210, 139, 210], [578, 210, 104, 210], [726, 210, 88, 210], [864, 210, 91, 210], [9, 420, 122, 210], [142, 420, 136, 210], [290, 420, 118, 210], [421, 420, 138, 210], [565, 420, 130, 210], [713, 420, 114, 210], [846, 420, 127, 210], [21, 630, 97, 210], [154, 630, 111, 210], [301, 630, 98, 210], [446, 630, 88, 210], [564, 630, 132, 210], [710, 630, 120, 210], [844, 630, 132, 210]];
 const SPEC={};
 ["zaku","emil","renault-ft","cart-0","cart-1","cart-2","cart-3","cart-4","cart-5"].forEach(id=>{
   const im=new Image();im.src="assets/specials/"+id+".png";SPEC[id]=im;
@@ -221,6 +223,7 @@ function makeFighter(charIdx,side){
     aiT:0,aiPlan:"approach",flash:0,dhp:c.maxHp};
 }
 function startMatch(p1,p2,mode){
+  shuffleMaids();
   S.mode=mode||S.mode; S.chosen=[p1,p2]; S.wins=[0,0]; S.round=1; S.winner=-1;
   const themeChar=S.chosen[Math.random()<.5?0:1];
   S.themeName=CHARS[themeChar].name; playTrack(THEMES[themeChar]);
@@ -632,6 +635,48 @@ function drawStageLights(stageId){
   ctx.fillStyle=sweep;ctx.fillRect(sx,0,260,H);
   ctx.restore();
 }
+let MAID_PICKS=[];
+function shuffleMaids(){
+  MAID_PICKS=MAIDS.map((m,i)=>i).sort(()=>Math.random()-.5);
+}
+shuffleMaids();
+function drawMaid(idx,x,groundY,hgt,dir,phase){
+  const m=MAIDS[idx%MAIDS.length],w=hgt*m[2]/m[3];
+  const bob=Math.abs(Math.sin(S.time*5+phase))*4;
+  ctx.save();ctx.globalAlpha=.95;
+  ctx.fillStyle="rgba(0,0,0,.35)";
+  ctx.beginPath();ctx.ellipse(x,groundY+4,w*.34,6,0,0,7);ctx.fill();
+  ctx.translate(x,groundY-bob);ctx.rotate(Math.sin(S.time*2.4+phase)*.04);ctx.scale(dir,1);
+  ctx.drawImage(maidImg,m[0],m[1],m[2],m[3],-w/2,-hgt,w,hgt);
+  ctx.restore();
+}
+function drawMaids(stageId){
+  if(!maidImg.complete||!maidImg.naturalWidth)return;
+  if(stageId==="akihabara"){
+    // dietro i lottatori, sul marciapiede davanti ai negozi, stessa grandezza
+    const HGT=128;
+    for(let i=0;i<6;i++){
+      const left=i<3,slot=i%3;
+      const baseX=left?74+slot*92:W-74-slot*92;
+      const walk=Math.sin(S.time*.5+i*1.7)*18;
+      const dir=Math.cos(S.time*.5+i*1.7)>=0?1:-1;
+      drawMaid(MAID_PICKS[i],baseX+walk,GROUND-58,HGT,left?dir:-dir,i*1.3);
+    }
+  }else if(stageId==="den-den-town"){
+    // sui marciapiedi ai bordi, in profondità verso la torre, senza salire sui palazzi
+    for(let side=0;side<2;side++){
+      for(let i=0;i<5;i++){
+        const d=i/4;
+        const edgeX=side===0?46:W-46;
+        const farX=side===0?512:W-512;
+        const x=edgeX+(farX-edgeX)*d+Math.sin(S.time*.8+i*2+side)*4*(1-d);
+        const groundY=GROUND-6-d*118;
+        const hgt=142-d*82;
+        drawMaid(MAID_PICKS[6+side*5+i],x,groundY,hgt,side===0?1:-1,i*1.9+side);
+      }
+    }
+  }
+}
 function drawBackground(){
   const stage=(S.screen==="versus"||S.screen==="fight")?currentStage():null;
   const img=(stage&&stage.img&&stage.img.complete&&stage.img.naturalWidth)?stage.img:bgImg;
@@ -665,7 +710,7 @@ function drawBackground(){
     const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#1b1440");g.addColorStop(1,"#0c0c22");
     ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   }
-  if(stage)drawStageLights(stage.id);
+  if(stage){drawMaids(stage.id);drawStageLights(stage.id);}
   // leggibilità HUD e vignetta
   const top=ctx.createLinearGradient(0,0,0,190);top.addColorStop(0,"rgba(4,4,20,.62)");top.addColorStop(1,"rgba(4,4,20,0)");
   ctx.fillStyle=top;ctx.fillRect(0,0,W,190);
@@ -810,7 +855,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.28",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.29",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
