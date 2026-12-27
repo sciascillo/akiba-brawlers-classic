@@ -137,7 +137,7 @@ const SPEC={};
   const im=new Image();im.src="assets/specials/"+id+".png";SPEC[id]=im;
 });
 ["sciascillo","bass","zechs","momo"].forEach(id=>{
-  const p=new Image();p.src="assets/portraits/"+id+".png";PORTRAITS[id]=p;
+  const p=new Image();p.src="assets/portraits/"+id+"-v2.png";PORTRAITS[id]=p;
   const e=new Image();e.src="assets/eyes/"+id+"-v2.jpg";EYES[id]=e;
 });
 
@@ -879,7 +879,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.36",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.37",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
@@ -904,7 +904,7 @@ function drawPortraitCover(por,x,y,w,h,flip,zoom){
   ctx.save();rr(x,y,w,h,16);ctx.clip();
   ctx.fillStyle="#17102e";ctx.fillRect(x,y,w,h);
   if(flip){ctx.translate(x+w/2,0);ctx.scale(-1,1);ctx.translate(-(x+w/2),0);}
-  ctx.drawImage(por,x+w/2-dw/2,y-(zoom?dh*.14:0),dw,dh);
+  ctx.drawImage(por,x+w/2-dw/2,y+h/2-dh/2,dw,dh);
   const vg=ctx.createLinearGradient(0,y+h-90,0,y+h);
   vg.addColorStop(0,"rgba(5,4,18,0)");vg.addColorStop(1,"rgba(5,4,18,.55)");
   ctx.fillStyle=vg;ctx.fillRect(x,y,w,h);
@@ -966,7 +966,7 @@ function drawSelect(){
     ctx.fillStyle="rgba(8,6,26,.92)";rr(r.x,r.y,r.w,r.h,12);ctx.fill();
     if(i<CHARS.length){
       const c=CHARS[i],por=PORTRAITS[c.id];
-      if(por&&por.complete&&por.naturalWidth)drawPortraitCover(por,r.x+3,r.y+3,r.w-6,r.h-6,false,c.id==="momo"?1.55:1);
+      if(por&&por.complete&&por.naturalWidth)drawPortraitCover(por,r.x+3,r.y+3,r.w-6,r.h-6,false,1);
       if(S.chosen[0]===i)txt(S.mode==="cpucpu"?"CPU1":"P1",r.x+26,r.y+18,15,"#ff5b6a","center",900,"#000");
       if(S.chosen[1]===i)txt(S.mode==="2p"?"P2":"CPU",r.x+r.w-26,r.y+18,15,"#d7dde8","center",900,"#000");
     }else{
