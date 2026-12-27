@@ -6,22 +6,26 @@
 
 ![Akiba Brawlers — Akihabara](anteprima.jpg?v=2)
 
-Picchiaduro 2D giocabile nel browser. **Stage 1: Akihabara, Tokyo**, con
-sfondo, sprite dei personaggi e logo forniti da Francesco.
+Picchiaduro 2D giocabile nel browser: **5 lottatori** e **7 stage animati**
+tra Tokyo e Osaka — Akihabara, Tempio Sensoji, Dotonbori Ponte, Kabukicho
+Gate, Den Den Town, Mitaka e Odaiba - Diver City, col Gundam che si trasforma
+davanti alla folla. Sprite, stage, logo, musiche e voce dell'annunciatore
+forniti da Francesco.
 
-Nato come "Super Mugen Fighter" (nome provvisorio), dalla v0.3 il gioco si
-chiama **Akiba Brawlers**, con restyling completo rosso/nero/bianco in stile
-logo.
+Nato come "Super Mugen Fighter", dalla v0.3 il gioco si chiama
+**Akiba Brawlers**, con restyling completo rosso/nero/bianco in stile logo.
 
 ## Roster
 
 In ordine di selezione:
 
-| Lottatore | Stile | Speciale (provvisoria) |
+| Lottatore | Stile | Speciale |
 |---|---|---|
-| **sciascillo** | Guardia pesante, più vita e potenza | Palmo d'Urto |
-| **Bass** | Passo leggero, veloce, salta alto | Onda Verde |
-| **Zechs** | Pugni rossi, equilibrato e cattivo | Pugno di Fuoco |
+| **sciascillo** | Guardia pesante, più vita e potenza | Restauro del retrogame |
+| **Bass** | Passo leggero, veloce, salta alto | Non indugiamo oltre |
+| **Zechs** | Pugni rossi, equilibrato e cattivo | La cometa rossa |
+| **Momo Gunplagirl** | Gunpla e artiglieria | Renault FT |
+| **Enigmimmo** | L'ombra enigmatica | Lettera Minatoria (confusione) |
 
 Ogni personaggio usa i frame veri della sua sprite sheet: idle animato,
 camminata, accovacciato, salto, pugno, pugno basso, calcio, spazzata,
@@ -29,7 +33,7 @@ speciale, parata, colpito, K.O., vittoria e provocazione.
 
 ## Come si gioca
 
-- **Modalità:** VS CPU oppure 2 giocatori sulla stessa tastiera
+- **Modalità:** Arcade (5 tappe, finale mirror), VS CPU, 2 giocatori sulla stessa tastiera e CPU VS CPU
 - **Selezione:** clicca le schede, oppure A/D + F (P1) e ←/→ + , (P2); con la CPU, **R** sceglie l'avversario a caso
 - **Match:** al meglio dei 3 round, 60 secondi a round
 
@@ -48,33 +52,33 @@ Accovacciato + pugno/calcio = colpi bassi e spazzata. Si può colpire anche
 in salto. **P** pausa • **M** audio • **Q** torna alla selezione.
 Su telefono compaiono i pulsanti touch.
 
+**Controller** (comandi giapponesi PlayStation): croce direzionale o stick
+sinistro per muoversi, **○** conferma e salto, **✕** annulla/indietro,
+**□** pugno, **△** calcio, **R1** speciale, **L1** provocazione,
+**Start** pausa, **Select** selezione. Funziona anche nei menu e con un
+secondo controller per il giocatore 2.
+
 ## Tecnica
 
-`index.html` è autosufficiente (sfondo e sprite incorporati, ~1,1 MB) e si
-pubblica così com'è su GitHub Pages. Sorgenti e strumenti:
-
-- `tools/template.html` — il gioco (HTML5 Canvas + JavaScript, nessuna libreria)
-- `tools/extract_assets.py` — estrae i frame dalle sprite sheet di Francesco
-  (componenti connesse del canale alfa, ancora ai piedi per ogni frame) e
-  prepara `assets/sprites.png`, `assets/atlas.json`, `assets/bg-akihabara.jpg`
-- `tools/build.py` — incorpora gli asset in `index.html`
-- `tools/simulate.js` — test headless: combattimento, parata, speciale,
-  spazzata, KO, round successivo, CPU, frame sprite
+Il gioco è HTML5 Canvas + JavaScript, nessuna libreria: `tools/template.html`
+è il sorgente, `tools/build.py` incorpora gli asset in `index.html` e
+`tools/simulate.js` esegue i test headless (combattimento, parata, speciale,
+spazzata, K.O., round successivo, CPU, frame sprite). Gli stage aggiuntivi
+sono elencati in `stages.json` e caricati da `assets/stages/`.
 
 ```sh
-python3 tools/extract_assets.py
 python3 tools/build.py
 node tools/simulate.js
 ```
 
-Dalla v0.4 suona in loop dalla schermata start la canzone fornita da Francesco: «Burro d'aracnidi — Start Song» (`musica.mp3`, ricodificata a 128 kbps senza copertina). Dalla v0.5, dopo la scelta dei personaggi parte a caso il tema di uno dei due lottatori scelti (`tema-sciascillo.mp3`, `tema-bass.mp3`, `tema-zechs.mp3`, annunciati nella schermata VS); tornando alla selezione riprende la Start Song. Gli effetti sono sintetizzati con WebAudio. Il motore è scritto da zero per questo progetto.
-Nota: nello sfondo fornito compaiono insegne reali di Akihabara (es. CLUB
-SEGA); prima di un'eventuale pubblicazione conviene decidere se tenerle o
-sostituirle con insegne inventate.
+Musiche di Francesco: Start Song a start/menu, Select Your Challenger in
+selezione personaggio/livello e, in partita, il tema casuale di uno dei due
+lottatori. La voce dell'annunciatore è di Francesco (Round 1/2/3, Fight,
+K.O. e gli annunci di menu/selezione già integrati).
 
 ## Prossimi passi possibili
 
-- Dati veri dei personaggi da Francesco: descrizioni, mosse, frasi, statistiche
+- Voci restanti dell'annunciatore: i "vince" dei 5 personaggi, il campione
+  e le frasi delle speciali
+- Dati veri dei personaggi da Francesco: descrizioni e statistiche definitive
 - Nuovi stage e nuovi lottatori dalle sue sprite sheet
-- Super con barra piena, modalità arcade, boss
-- Pacchetto personaggi/stage in formato MUGEN per Windows
