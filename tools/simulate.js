@@ -120,7 +120,7 @@ SMF.setKey('KeyS', true); press('KeyG'); steps(34); SMF.setKey('KeyS', false);
 check('spazzata accovacciata colpisce', S.fighters[1].hp < hpBeforeSweep);
 let framesOk = true;
 for (let ci = 0; ci < 3; ci++) {
-  SMF.startMatch(ci, (ci + 1) % 3, '2p');
+  SMF.startMatch(ci, (ci + 1) % SMF.CHARS.length, '2p');
   const f = S.fighters[0];
   for (const st of ['idle','walk','crouch','jump','hurt']) { f.state = st; f.y = st === 'jump' ? 500 : 628; f.hurtT = st === 'hurt' ? .2 : 0; if (!Number.isInteger(SMF.frameFor(f))) framesOk = false; }
   f.hurtT = 0; f.y = 628;
@@ -136,11 +136,11 @@ check('draw() menu livelli senza errori', true);
 SMF.chooseStage(0);
 check('scelto Akihabara si va al versus', S.screen === 'versus' && S.stageIdx === 0 && SMF.STAGES[0].id === 'akihabara');
 // 10) Speciali nuove: Emil (Bass), Zaku (Zechs), cartucce (sciascillo)
-for (const ci of [1, 2, 0]) {
-  SMF.startMatch(ci, (ci + 1) % 3, '2p'); steps(240);
+for (const ci of [1, 2, 0, 3]) {
+  SMF.startMatch(ci, (ci + 1) % SMF.CHARS.length, '2p'); steps(240);
   S.fighters[0].x = 340; S.fighters[1].x = 860; S.fighters[0].energy = 100;
   const hp0 = S.fighters[1].hp;
-  SMF.setKey('KeyH', true); steps(90); SMF.setKey('KeyH', false);
+  SMF.setKey('KeyH', true); steps(150); SMF.setKey('KeyH', false);
   check('speciale ' + SMF.CHARS[ci].name + ' colpisce', S.fighters[1].hp < hp0);
 }
 // 11) CPU vs CPU: combattono da sole

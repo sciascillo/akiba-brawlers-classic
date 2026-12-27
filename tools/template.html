@@ -123,10 +123,10 @@ const sprMirrorImg=new Image(); sprMirrorImg.src="__SPRITES_MIRROR_DATA__";
 const ATLAS_MIRROR=__ATLAS_MIRROR_JSON__;
 const PORTRAITS={},EYES={};
 const SPEC={};
-["zaku","emil","cart-0","cart-1","cart-2","cart-3","cart-4","cart-5"].forEach(id=>{
+["zaku","emil","renault-ft","cart-0","cart-1","cart-2","cart-3","cart-4","cart-5"].forEach(id=>{
   const im=new Image();im.src="assets/specials/"+id+".png";SPEC[id]=im;
 });
-["sciascillo","bass","zechs"].forEach(id=>{
+["sciascillo","bass","zechs","momo"].forEach(id=>{
   const p=new Image();p.src="assets/portraits/"+id+".png";PORTRAITS[id]=p;
   const e=new Image();e.src="assets/eyes/"+id+".jpg";EYES[id]=e;
 });
@@ -148,7 +148,7 @@ if(typeof fetch==="function"&&typeof location!=="undefined"&&/^https?:$/.test(lo
   }).catch(()=>{});
 }
 
-/* ---------- Roster: sciascillo, Bass, Zechs ---------- */
+/* ---------- Roster: sciascillo, Bass, Zechs, Momo ---------- */
 const CHARS=[
  {id:"sciascillo",name:"sciascillo",title:"Guardia pesante",desc:"Occhiali, guanti e mani serie.",special:"Restauro del retrogame",
   quote:"Akihabara è mia. Referto chiuso.",accent:"#d7dde8",projColor:"#e8edf5",scale:1.78,
@@ -161,7 +161,11 @@ const CHARS=[
  {id:"zechs",name:"Zechs",title:"Pugni rossi",desc:"Barba, occhiali e zero pazienza.",special:"La cometa rossa",
   quote:"Brucia. Come i tuoi piani.",accent:"#ff6a2e",projColor:"#ff6a2e",scale:1.78,
   speed:1.0,power:1.09,jump:1.0,maxHp:106,
-  anim:{idle:[0,1,2,3],walk:[8,9,10,11,12,13],crouch:[14,15],jump:[19,20,21],punch:[22,23,24],cpunch:[25],kick:[27,28,29],sweep:[26],special:[30,31,32],block:[33],hurt:[34,35],ko:[37],win:[30],taunt:[30]}}
+  anim:{idle:[0,1,2,3],walk:[8,9,10,11,12,13],crouch:[14,15],jump:[19,20,21],punch:[22,23,24],cpunch:[25],kick:[27,28,29],sweep:[26],special:[30,31,32],block:[33],hurt:[34,35],ko:[37],win:[30],taunt:[30]}},
+ {id:"momo",name:"Momo Gunplagirl",title:"Gunpla e artiglieria",desc:"Treccia rossa, tatuaggi e un carro del 1917.",special:"Renault FT",
+  quote:"Modellino finito. Ora si spara sul serio.",accent:"#37d67a",projColor:"#ffb020",scale:1.82,
+  speed:1.02,power:1.05,jump:1.0,maxHp:104,
+  anim:{idle:[0,1,2,3,4,5,6],walk:[7,8],crouch:[9,10],jump:[11,12],punch:[14,15],cpunch:[16],kick:[17,18,19],sweep:[13],special:[20],block:[21,22],hurt:[23,24],ko:[25],win:[20],taunt:[20]}}
 ];
 
 /* ---------- Stato ---------- */
@@ -174,7 +178,7 @@ function setKey(code,down){ if(down){ if(!keys.has(code))pressed.add(code); keys
 
 /* ---------- Audio sintetizzato ---------- */
 let AC=null,master=null;
-const THEMES=["tema-sciascillo.mp3","tema-bass.mp3","tema-zechs.mp3"];
+const THEMES=["tema-sciascillo.mp3","tema-bass.mp3","tema-zechs.mp3","tema-momo.mp3"];
 const bgm=(typeof Audio!=="undefined")?new Audio("musica.mp3"):null;
 let currentTrack="musica.mp3";
 if(bgm){bgm.loop=true;bgm.preload="auto";bgm.volume=.2;}
@@ -371,6 +375,13 @@ function updateFighter(f,opp,inp,dt){
             vx:f.facing*720,vy:0,owner:f.side,color:"#d8e6e2",t:0,dmg:16,spin:f.facing*7});
           floater(f.x+f.facing*200,f.y-360,"NON INDULGIAMO OLTRE","#ffffff");
           S.shake=Math.max(S.shake,6);sfx.beam();
+        }else if(f.c.id==="momo"){
+          // Renault FT: carro della Prima guerra mondiale che avanza e spara
+          S.projectiles.push({kind:"tank",img:SPEC["renault-ft"],size:210,
+            x:f.x-f.facing*240,y:GROUND-105,vx:f.facing*430,vy:0,owner:f.side,
+            color:"#ffb020",t:0,dmg:12,spin:0,shots:0,shotT:.35});
+          floater(f.x+f.facing*200,f.y-390,"RENAULT FT!","#ffb020");
+          S.shake=Math.max(S.shake,7);sfx.beam();
         }else if(f.c.id==="zechs"){
           // La cometa rossa: enorme testa di Zaku di Char
           S.projectiles.push({kind:"zaku",img:SPEC.zaku,size:300,x:f.x+f.facing*150,y:f.y-250,
@@ -427,6 +438,13 @@ function updateProjectiles(dt){
   for(const p of S.projectiles){
     if(p.delay>0){p.delay-=dt;continue;}
     p.t+=dt;p.x+=p.vx*dt;
+    if(p.kind==="tank"&&p.shots<3){
+      p.shotT-=dt;
+      if(p.shotT<=0){p.shotT=.42;p.shots++;
+        S.projectiles.push({kind:"shell",size:44,x:p.x+Math.sign(p.vx)*190,y:p.y-52,
+          vx:Math.sign(p.vx)*980,vy:-40,owner:p.owner,color:"#ffb020",t:0,dmg:5,spin:0});
+        sparks(p.x+Math.sign(p.vx)*200,p.y-52,"#ffb020",14,420);sfx.kick();S.shake=Math.max(S.shake,4);}
+    }
     if(p.grav){p.vy+=p.grav*dt;p.y+=p.vy*dt;}
     else if(p.vy)p.y+=p.vy*dt;
     if(Math.random()<.8)S.particles.push({x:p.x,y:p.y+rnd(-16,16),vx:-p.vx*.14,vy:rnd(-30,30),life:.32,t:0,color:p.color,size:rnd(2,6)});
@@ -728,7 +746,7 @@ function drawTitle(){
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
   txt(S.mode==="cpu"?"MODALITÀ: VS CPU":(S.mode==="cpucpu"?"MODALITÀ: CPU VS CPU":"MODALITÀ: 2 GIOCATORI"),W/2,644,22,"#d7dde8","center",900,"rgba(0,0,0,.85)");
-  txt("v0.19",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.20",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function statBar(x,y,label,val,color){
   txt(label,x,y,14,"#cfe0ff","left",800);ctx.fillStyle="rgba(255,255,255,.14)";rr(x+58,y-7,150,14,7);ctx.fill();
@@ -848,7 +866,7 @@ function drawVersus(){
 const BTN_REMATCH={x:W/2-250,y:508,w:230,h:58},BTN_SELECT={x:W/2+20,y:508,w:230,h:58};
 function drawButton(r,label,color){ctx.fillStyle="rgba(10,10,36,.94)";rr(r.x,r.y,r.w,r.h,14);ctx.fill();
   ctx.strokeStyle=color;ctx.lineWidth=3;rr(r.x,r.y,r.w,r.h,14);ctx.stroke();txt(label,r.x+r.w/2,r.y+r.h/2,23,"#fff","center",900);}
-const EYES_FOCAL={sciascillo:.575,bass:.57,zechs:.57};
+const EYES_FOCAL={sciascillo:.575,bass:.57,zechs:.57,momo:.5};
 function drawEyesCentered(img,charId,y,bh){
   const sc=Math.max(W*1.3/img.naturalWidth,bh/img.naturalHeight);
   const dw=img.naturalWidth*sc,dh=img.naturalHeight*sc;
