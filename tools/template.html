@@ -591,7 +591,7 @@ function drawTitleBackground(){
      drawStageLayer(st,(W-bw)/2+pan,(H-bh)/2,bw,bh,-pan*.55);ctx.restore();}}
   drawStageLights(STAGES[titleBg.idx].id);
 }
-const ODAIBA_ANIM=Array.from({length:49},(_,i)=>{const im=new Image();im.src="assets/stages/odaiba-anim/"+String(i).padStart(3,"0")+".jpg";return im;});
+const ODAIBA_SHEET=(()=>{const im=new Image();im.src="assets/stages/odaiba-sheet.jpg";return im;})();
 const ODAIBA_CROWD=(()=>{const im=new Image();im.src="assets/stages/odaiba-folla.png";return im;})();
 function drawOdaiba(bx,by,bw,bh){
   const cyc=S.time%27;
@@ -601,8 +601,10 @@ function drawOdaiba(bx,by,bw,bh){
   else if(cyc<19){idx=48;crowdA=1;flash=1;}
   else if(cyc<24){idx=Math.max(0,48-Math.floor((cyc-19)/5*49));crowdA=1-(cyc-19)/5;}
   else{idx=0;}
-  const im=ODAIBA_ANIM[idx];
-  if(im.complete&&im.naturalWidth)ctx.drawImage(im,bx,by,bw,bh);
+  if(ODAIBA_SHEET.complete&&ODAIBA_SHEET.naturalWidth){
+    const fw=ODAIBA_SHEET.naturalWidth/7,fh=ODAIBA_SHEET.naturalHeight/7;
+    ctx.drawImage(ODAIBA_SHEET,(idx%7)*fw,Math.floor(idx/7)*fh,fw,fh,bx,by,bw,bh);
+  }
   if(crowdA>0&&ODAIBA_CROWD.complete&&ODAIBA_CROWD.naturalWidth){
     const cw=bw*.62,ch=cw*ODAIBA_CROWD.naturalHeight/ODAIBA_CROWD.naturalWidth;
     if(flash){ // flash fotografici tra folla e sfondo
