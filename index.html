@@ -864,7 +864,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.31",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.32",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
@@ -995,7 +995,7 @@ function drawVersus(){
 const BTN_REMATCH={x:W/2-250,y:508,w:230,h:58},BTN_SELECT={x:W/2+20,y:508,w:230,h:58};
 function drawButton(r,label,color){ctx.fillStyle="rgba(10,10,36,.94)";rr(r.x,r.y,r.w,r.h,14);ctx.fill();
   ctx.strokeStyle=color;ctx.lineWidth=3;rr(r.x,r.y,r.w,r.h,14);ctx.stroke();txt(label,r.x+r.w/2,r.y+r.h/2,23,"#fff","center",900);}
-const EYES_FOCAL={sciascillo:.575,bass:.57,zechs:.57,momo:.5};
+const EYES_FOCAL={sciascillo:.5,bass:.5,zechs:.5,momo:.5};
 function drawEyesCentered(img,charId,y,bh){
   const sc=Math.max(W*1.3/img.naturalWidth,bh/img.naturalHeight);
   const dw=img.naturalWidth*sc,dh=img.naturalHeight*sc;
