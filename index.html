@@ -640,6 +640,29 @@ function drawOdaibaForeground(){
   }
   ctx.restore();
 }
+const AKIBA_FRAMES=[0,1,2].map(i=>{const im=new Image();im.src="assets/stages/akihabara-"+i+".jpg";return im;});
+const AKIBA_TRAIN=(()=>{const im=new Image();im.src="assets/stages/akihabara-treno.png";return im;})();
+let akibaScreen={idx:0,next:0};
+function drawAkihabara(bx,by,bw,bh){
+  const base=AKIBA_FRAMES[0];
+  if(base.complete&&base.naturalWidth)ctx.drawImage(base,bx,by,bw,bh);
+  // schermi TV: cambiano lenti e casuali
+  if(S.time>akibaScreen.next){let n;do{n=Math.floor(Math.random()*3);}while(n===akibaScreen.idx);
+    akibaScreen.idx=n;akibaScreen.next=S.time+3+Math.random()*3;}
+  const fr=AKIBA_FRAMES[akibaScreen.idx],sx=bw/1493,sy=bh/640;
+  if(fr.complete&&fr.naturalWidth){
+    [[608,108,155,104],[608,228,155,104]].forEach(r=>{
+      ctx.drawImage(fr,r[0],r[1],r[2],r[3],bx+r[0]*sx,by+r[1]*sy,r[2]*sx,r[3]*sy);
+    });
+  }
+  // treno sul ponte: dissolvenza continua tra i frame veri
+  const ph=(S.time%6)/2,i0=Math.floor(ph)%3,i1=(i0+1)%3,a=ph-Math.floor(ph);
+  [[i0,1],[i1,a]].forEach(([fi,al])=>{
+    const f=AKIBA_FRAMES[fi];
+    if(f.complete&&f.naturalWidth){ctx.save();ctx.globalAlpha=al;
+      ctx.drawImage(f,930,55,563,165,bx+930*sx,by+55*sy,563*sx,165*sy);ctx.restore();}
+  });
+}
 const LIGHT_COLORS={
   akihabara:["0,229,255","255,0,128","255,60,60","255,200,0"],
   "dotonbori-ponte":["0,229,255","255,220,0","255,0,150","120,255,180"],
@@ -773,7 +796,7 @@ function drawBackground(){
       const mid=S.fighters.length===2?(S.fighters[0].x+S.fighters[1].x)/2:W/2;
       const target=clamp((mid-W/2)*.06,-(bw-W)/2,(bw-W)/2);
       S.cam=lerp(S.cam,target,.06);
-      if(stage.id==="odaiba"){const ow=W*1.38,oh=ow*img.naturalHeight/img.naturalWidth;drawOdaiba((W-ow)/2-S.cam,662-oh*.94,ow,oh);}else ctx.drawImage(img,(W-bw)/2-S.cam,H-bh-58,bw,bh);
+      if(stage.id==="akihabara")drawAkihabara((W-bw)/2-S.cam,H-bh-58,bw,bh);else if(stage.id==="odaiba"){const ow=W*1.38,oh=ow*img.naturalHeight/img.naturalWidth;drawOdaiba((W-ow)/2-S.cam,662-oh*.94,ow,oh);}else ctx.drawImage(img,(W-bw)/2-S.cam,H-bh-58,bw,bh);
       drawStageLayer(stage,(W-bw)/2,H-bh-58,bw,bh,-S.cam*.35);
       // raccordo morbido col cielo sopra la scena
       const fade=ctx.createLinearGradient(0,H-bh-58,0,H-bh+32);
@@ -951,7 +974,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.50",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.51",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
