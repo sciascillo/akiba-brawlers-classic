@@ -620,11 +620,11 @@ function drawOdaiba(bx,by,bw,bh){
   ctx.save();
   for(let i=0;i<26;i++){
     const x=24+i*49+((i*37)%22),y=700+((i*29)%16);
-    const hop=jumping*(10+((i*13)%14));
+    const hop=jumping*(22+((i*13)%20));
     ctx.fillStyle="rgba(8,8,16,.88)";
-    ctx.beginPath();ctx.arc(x,y-34-hop,7,0,7);ctx.fill();
-    ctx.fillRect(x-6,y-28-hop,12,30);
-    if(jumping>0){ctx.fillRect(x-16,y-40-hop,10,5);ctx.fillRect(x+6,y-40-hop,10,5);}
+    ctx.beginPath();ctx.arc(x,y-46-hop,9,0,7);ctx.fill();
+    ctx.fillRect(x-8,y-38-hop,16,40);
+    if(jumping>0){ctx.fillRect(x-22,y-56-hop,14,6);ctx.fillRect(x+8,y-56-hop,14,6);}
   }
   ctx.restore();
 }
@@ -761,7 +761,7 @@ function drawBackground(){
       const mid=S.fighters.length===2?(S.fighters[0].x+S.fighters[1].x)/2:W/2;
       const target=clamp((mid-W/2)*.06,-(bw-W)/2,(bw-W)/2);
       S.cam=lerp(S.cam,target,.06);
-      if(stage.id==="odaiba"){const ow=W*1.12,oh=ow*img.naturalHeight/img.naturalWidth;drawOdaiba((W-ow)/2-S.cam,H-oh+6,ow,oh);}else ctx.drawImage(img,(W-bw)/2-S.cam,H-bh-58,bw,bh);
+      if(stage.id==="odaiba"){const ow=W*1.38,oh=ow*img.naturalHeight/img.naturalWidth;drawOdaiba((W-ow)/2-S.cam,662-oh*.94,ow,oh);}else ctx.drawImage(img,(W-bw)/2-S.cam,H-bh-58,bw,bh);
       drawStageLayer(stage,(W-bw)/2,H-bh-58,bw,bh,-S.cam*.35);
       // raccordo morbido col cielo sopra la scena
       const fade=ctx.createLinearGradient(0,H-bh-58,0,H-bh+32);
@@ -939,7 +939,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.45",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.46",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
