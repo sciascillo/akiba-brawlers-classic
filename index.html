@@ -494,6 +494,62 @@ function txt(s,x,y,size,color,align,weight,stroke){
   ctx.fillStyle=color;ctx.fillText(s,x,y);
 }
 function currentStage(){return STAGES[clamp(S.stageIdx,0,STAGES.length-1)]||STAGES[0];}
+/* Sfondo start rotante tra i livelli + luci animate */
+const titleBg={idx:0,prev:-1,at:0};
+function drawCover(img,alpha){
+  if(!img||!img.complete||!img.naturalWidth)return;
+  const scale=Math.max(W/img.naturalWidth,H/img.naturalHeight)*1.03;
+  const bw=img.naturalWidth*scale,bh=img.naturalHeight*scale;
+  const pan=Math.sin(S.time*.12)*14;
+  ctx.save();ctx.globalAlpha=alpha;
+  ctx.drawImage(img,(W-bw)/2+pan,(H-bh)/2,bw,bh);ctx.restore();
+}
+function drawTitleBackground(){
+  const loaded=STAGES.map((st,i)=>i).filter(i=>STAGES[i].img&&STAGES[i].img.complete&&STAGES[i].img.naturalWidth);
+  if(!loaded.length){drawCover(bgImg,1);return;}
+  if(!loaded.includes(titleBg.idx))titleBg.idx=loaded[0];
+  if(S.time-titleBg.at>4.5&&loaded.length>1){
+    titleBg.prev=titleBg.idx;
+    let n=titleBg.idx;
+    while(n===titleBg.idx)n=loaded[Math.floor(Math.random()*loaded.length)];
+    titleBg.idx=n;titleBg.at=S.time;
+  }
+  const fade=clamp((S.time-titleBg.at)/1.1,0,1);
+  if(titleBg.prev>=0&&fade<1)drawCover(STAGES[titleBg.prev].img,1);
+  drawCover(STAGES[titleBg.idx].img,titleBg.prev>=0?fade:1);
+  drawStageLights(STAGES[titleBg.idx].id);
+}
+const LIGHT_COLORS={
+  akihabara:["0,229,255","255,0,128","255,60,60","255,200,0"],
+  sensoji:["255,150,40","255,70,40","255,210,120"],
+  dotonbori:["0,229,255","255,220,0","255,0,150","120,255,180"],
+  kabukicho:["255,30,60","255,0,170","0,200,255","255,180,0"]};
+function drawStageLights(stageId){
+  const cols=LIGHT_COLORS[stageId]||LIGHT_COLORS.akihabara;
+  ctx.save();ctx.globalCompositeOperation="screen";
+  for(let i=0;i<16;i++){
+    const seed=i*137.5+(stageId?stageId.length*31:0);
+    const x=((seed*73)%1000)/1000*W, y=60+((seed*41)%430);
+    const flick=(Math.sin(S.time*13+seed*9)>.93)?.25:1;
+    const pulse=(.55+.45*Math.sin(S.time*(1.6+(i%4)*.5)+seed))*flick;
+    const r=42+(i%5)*22, c=cols[i%cols.length];
+    const g=ctx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,`rgba(${c},${.20*pulse})`);
+    g.addColorStop(.45,`rgba(${c},${.07*pulse})`);
+    g.addColorStop(1,`rgba(${c},0)`);
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+    ctx.fillStyle=`rgba(255,255,255,${.35*pulse})`;
+    ctx.beginPath();ctx.arc(x,y,2.2,0,7);ctx.fill();
+  }
+  // riflesso luminoso che attraversa la scena
+  const sx=((S.time*90)%(W+700))-350;
+  const sweep=ctx.createLinearGradient(sx,0,sx+260,0);
+  sweep.addColorStop(0,"rgba(255,255,255,0)");
+  sweep.addColorStop(.5,"rgba(190,220,255,.055)");
+  sweep.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.fillStyle=sweep;ctx.fillRect(sx,0,260,H);
+  ctx.restore();
+}
 function drawBackground(){
   const stage=(S.screen==="versus"||S.screen==="fight")?currentStage():null;
   const img=(stage&&stage.img&&stage.img.complete&&stage.img.naturalWidth)?stage.img:bgImg;
@@ -515,6 +571,8 @@ function drawBackground(){
       const floor=ctx.createLinearGradient(0,H-58,0,H);
       floor.addColorStop(0,"rgba(10,8,16,0)");floor.addColorStop(1,"rgba(10,8,16,.92)");
       ctx.fillStyle=floor;ctx.fillRect(0,H-58,W,58);
+    }else if(S.screen==="title"){
+      drawTitleBackground();
     }else{
       const scale=Math.max(W/img.naturalWidth,H/img.naturalHeight);
       const bw=img.naturalWidth*scale,bh=img.naturalHeight*scale;
@@ -524,6 +582,7 @@ function drawBackground(){
     const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#1b1440");g.addColorStop(1,"#0c0c22");
     ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   }
+  if(stage)drawStageLights(stage.id);
   // leggibilità HUD e vignetta
   const top=ctx.createLinearGradient(0,0,0,190);top.addColorStop(0,"rgba(4,4,20,.62)");top.addColorStop(1,"rgba(4,4,20,0)");
   ctx.fillStyle=top;ctx.fillRect(0,0,W,190);
@@ -669,7 +728,7 @@ function drawTitle(){
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
   txt(S.mode==="cpu"?"MODALITÀ: VS CPU":(S.mode==="cpucpu"?"MODALITÀ: CPU VS CPU":"MODALITÀ: 2 GIOCATORI"),W/2,644,22,"#d7dde8","center",900,"rgba(0,0,0,.85)");
-  txt("v0.17",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.18",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function statBar(x,y,label,val,color){
   txt(label,x,y,14,"#cfe0ff","left",800);ctx.fillStyle="rgba(255,255,255,.14)";rr(x+58,y-7,150,14,7);ctx.fill();
