@@ -15,6 +15,6 @@ for name,(img,ax) in sorted(sprites.items(),key=lambda kv:-kv[1][0].height):
     sheet.alpha_composite(img,(x,y)); atlas[name]=[x,y,img.width,img.height,ax]
     x+=img.width+2; shelf_h=max(shelf_h,img.height)
 sheet=sheet.crop((0,0,W,y+shelf_h))
-sheet.quantize(colors=256,method=Image.FASTOCTREE).save(ROOT/"assets/sprites-mirror.png",optimize=True)
+sheet.save(ROOT/"assets/sprites-mirror.png",optimize=True)
 (ROOT/"assets/atlas-mirror.json").write_text(json.dumps(atlas))
 print("atlante mirror",sheet.size,"sprite",len(atlas))

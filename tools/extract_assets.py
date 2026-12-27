@@ -74,7 +74,7 @@ def main():
         shelf_h = max(shelf_h, img.height)
     sheet = sheet.crop((0, 0, W, y + shelf_h))
     (ROOT / "assets").mkdir(exist_ok=True)
-    sheet.quantize(colors=256, method=Image.FASTOCTREE).save(
+    sheet.save(
         ROOT / "assets/sprites.png", optimize=True)
     (ROOT / "assets/atlas.json").write_text(json.dumps(atlas))
     print("atlante", sheet.size, "sprite", len(atlas))
