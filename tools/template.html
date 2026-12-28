@@ -75,7 +75,11 @@
   <img id="logoHead" src="__LOGO_DATA__" alt="Akiba Brawlers">
 </header>
 
-<div id="wrap"><canvas id="game" width="1280" height="720"></canvas><div id="scan"></div>
+<div id="wrap">
+<div id="intro" style="position:absolute;inset:0;background:#000;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center">
+<video id="introVideo" src="intro.mp4" autoplay muted playsinline style="max-width:100%;max-height:88%"></video>
+<label style="color:#fff;font:700 15px Arial;margin-top:8px;cursor:pointer"><input type="checkbox" id="autoskip"> autoskip intro</label>
+</div><canvas id="game" width="1280" height="720"></canvas><div id="scan"></div>
   <div id="touch">
     <div class="tgroup">
       <button class="tbtn" data-code="KeyA" aria-label="Sinistra">◀</button>
@@ -139,7 +143,7 @@ function drawKabukicho(){
   if(majimaImg.complete&&majimaImg.naturalWidth){const n=24;ctx.drawImage(majimaImg,((fr+8)%n)*84,0,84,100,643-S.cam,484,45,53);}
   // sei spettatori, tre per lato delle strisce, destra specchiata verso il centro
   if(!npcImg.complete||!npcImg.naturalWidth)return;
-  const spots=[[47,667,380],[153,662,365],[260,651,349],[1020,651,349],[1127,662,365],[1233,667,380]];
+  const spots=[[327,593,227],[407,598,238],[480,604,248],[800,604,248],[873,598,238],[953,593,227]];
   for(let i=0;i<6;i++){
     const pose=Math.floor(S.time*1.2+i)%3;
     ctx.save();ctx.translate(spots[i][0],spots[i][1]);
@@ -1031,7 +1035,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.72",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.73",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
