@@ -1035,7 +1035,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.74",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.75",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
@@ -1476,6 +1476,15 @@ function loop(ts){const dt=lastTs?(ts-lastTs)/1000:.016;lastTs=ts;pollPads();ste
 draw();startBgm();
 if(typeof requestAnimationFrame==="function")requestAnimationFrame(loop);
 window.SMF={S,CHARS,STAGES,MENU,chooseMode,arcadeNext,startMatch,startRound,toSelect,toTitle,toMenu,toStageSelect,chooseStage,step,draw,setKey,chooseChar,frameFor};
+</script>
+<script>
+(function(){var iv=document.getElementById("intro"),vd=document.getElementById("introVideo"),ck=document.getElementById("autoskip");
+function hide(){iv.style.display="none";vd.pause();}
+ck.checked=localStorage.getItem("akiba-autoskip")==="1";
+ck.onchange=function(){localStorage.setItem("akiba-autoskip",ck.checked?"1":"0");if(ck.checked)hide();};
+if(ck.checked)hide();else{vd.play().catch(function(){});vd.onended=hide;
+vd.ontimeupdate=function(){if(vd.duration&&vd.currentTime>=vd.duration-.15)hide();};
+setTimeout(hide,8000);vd.onclick=hide;}})();
 </script>
 </body>
 </html>
