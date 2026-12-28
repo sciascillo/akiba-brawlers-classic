@@ -205,7 +205,7 @@ const CHARS=[
 ];
 
 /* ---------- Stato ---------- */
-const S={screen:"title",mode:"cpu",time:0,phase:"intro",phaseT:0,round:1,wins:[0,0],timer:60,
+const S={screen:"intro",introT:0,mode:"cpu",time:0,phase:"intro",phaseT:0,round:1,wins:[0,0],timer:60,
   fighters:[],projectiles:[],beams:[],particles:[],floaters:[],shake:0,hitstop:0,slow:0,paused:false,muted:false,
   selectStep:0,cursor:0,chosen:[-1,-1],hover:-1,stageIdx:0,stageCursor:0,stageHover:-1,winner:-1,announce:"",announceT:0,
   combo:[0,0],comboT:[0,0],cutin:null,musicStep:0,musicT:0,started:false,cam:0,menuCursor:0,menuHover:-1,arcade:null};
@@ -1032,7 +1032,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.77",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.78",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
@@ -1307,7 +1307,7 @@ function step(dtReal){
   let dt=dtReal;
   if(S.hitstop>0){S.hitstop-=dtReal;dt*=.07;}
   if(S.slow>0){S.slow-=dtReal;dt*=.38;}
-  S.time+=dt;if(S.screen==="intro"){S.introT+=dt;if(S.introT>3.5)S.screen="start";}S.announceT+=dt;if(S.cutin){S.cutin.t+=dtReal;if(S.cutin.t>=S.cutin.life)S.cutin=null;}S.shake=Math.max(0,S.shake-dtReal*34);
+  S.time+=dt;if(S.screen==="intro"){S.introT+=dt;if(S.introT>3.5)S.screen="title";}S.announceT+=dt;if(S.cutin){S.cutin.t+=dtReal;if(S.cutin.t>=S.cutin.life)S.cutin=null;}S.shake=Math.max(0,S.shake-dtReal*34);
   S.particles.forEach(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=520*dt;});
   S.particles=S.particles.filter(p=>p.t<p.life);
   S.floaters.forEach(f=>f.t+=dt);S.floaters=S.floaters.filter(f=>f.t<1.15);
