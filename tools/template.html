@@ -124,7 +124,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 /* Asset forniti da Francesco, incorporati da tools/build.py */
 const bgImg=new Image(); bgImg.src="__BG_DATA__";
 const sprImg=new Image(); sprImg.src="__SPRITES_DATA__";
-const introImg=new Image();introImg.src="assets/intro-aislop.png";
+const introImg=new Image();introImg.src="assets/intro-aislop-v2.png";
 const logoImg=new Image(); logoImg.src="__LOGO_DATA__";
 const ATLAS=__ATLAS_JSON__;
 const sprMirrorImg=new Image(); sprMirrorImg.src="__SPRITES_MIRROR_DATA__";
@@ -1033,7 +1033,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.81",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.82",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
@@ -1250,7 +1250,7 @@ function drawCutin(){
   ctx.restore();
 }
 function draw(){
- if(S.screen==="intro"){ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
+ if(S.screen==="intro"){ctx.fillStyle="#0d0630";ctx.fillRect(0,0,W,H);
   if(introImg.complete&&introImg.naturalWidth){const sc=Math.min(W/introImg.naturalWidth,H/introImg.naturalHeight);
    ctx.drawImage(introImg,(W-introImg.naturalWidth*sc)/2,(H-introImg.naturalHeight*sc)/2,introImg.naturalWidth*sc,introImg.naturalHeight*sc);}
   return;}
