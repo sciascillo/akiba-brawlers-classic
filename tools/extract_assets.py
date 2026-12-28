@@ -17,7 +17,7 @@ from scipy import ndimage
 ROOT = pathlib.Path(__file__).parent.parent
 MEDIA = pathlib.Path.home() / "workspace/user/media_library/image"
 SHEETS = {
-    "sciascillo": MEDIA / "image-f3fcd1f4.png",
+    "sciascillo": MEDIA / "image-e3867b65.png",
     "bass": MEDIA / "image-40f20c26.png",
     "zechs": MEDIA / "image-0c9f4e0d.png",
     "momo": MEDIA / "image-ac7d5d6b.png",
