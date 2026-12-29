@@ -10,11 +10,14 @@
 <meta property="og:description" content="Picchiaduro 2D giocabile nel browser.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sciascillo.github.io/akiba-brawlers-classic/">
-<meta property="og:image" content="https://sciascillo.github.io/akiba-brawlers-classic/anteprima.jpg">
+<meta property="og:image" content="https://sciascillo.github.io/akiba-brawlers-classic/anteprima-classic.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Akiba Brawlers Classic">
 <meta name="twitter:description" content="Picchiaduro 2D giocabile nel browser.">
-<meta name="twitter:image" content="https://sciascillo.github.io/akiba-brawlers-classic/anteprima.jpg">
+<meta name="twitter:image" content="https://sciascillo.github.io/akiba-brawlers-classic/anteprima-classic.jpg">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{background:#08080d;color:#fff;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px 10px 26px;background-image:radial-gradient(900px 500px at 50% -10%,#4a0d16 0%,#08080d 62%)}
@@ -1033,7 +1036,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.85",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.86",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
