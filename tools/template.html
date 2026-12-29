@@ -1046,7 +1046,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.90",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.91",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
@@ -1323,7 +1323,7 @@ function step(dtReal){
     const seq=["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight"];
     window._cheat=window._cheat||0;
     if(pressed.has(seq[window._cheat]))window._cheat++;else if(pressed.size&&!pressed.has("Enter"))window._cheat=pressed.has(seq[0])?1:0;
-    if(window._cheat>=seq.length&&pressed.has("Enter")){cielUnlocked=true;window._cheat=0;audioInit();sfx.confirm();floater(W/2,300,"CIEL SBLOCCATA!","#b9a5ff");toMenu();}
+    if(window._cheat>=seq.length&&pressed.has("Enter")){cielUnlocked=true;window._cheat=0;audioInit();sfx.confirm();floater(W/2,300,"CIEL SBLOCCATA!","#b9a5ff");tone(520,.35,"triangle",.5,980);setTimeout(()=>tone(980,.3,"triangle",.45,620),180);toMenu();}
     else if(pressed.has("Enter")||pressed.has("Space")||pressed.has("KeyF")){audioInit();sfx.confirm();toMenu();}
   }else if(S.screen==="menu"){
     if(pressed.has("KeyW")||pressed.has("ArrowUp")){S.menuCursor=(S.menuCursor+MENU.length-1)%MENU.length;sfx.select();}
