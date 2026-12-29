@@ -262,14 +262,14 @@ const sfx={
 function makeFighter(charIdx,side){
   const c=CHARS[charIdx];
   return {charIdx,c,side,x:side===0?340:940,y:GROUND,vx:0,vy:0,facing:side===0?1:-1,
-    hp:c.maxHp,energy:45,state:"idle",attack:null,attackT:0,hitDone:false,spawned:false,
+    hp:(S.mode==="arcade"&&S.arcade&&S.arcade.step>=6&&side===1&&c.id==="ciel")?Math.round(c.maxHp*1.6):c.maxHp,maxHp:(S.mode==="arcade"&&S.arcade&&S.arcade.step>=6&&side===1&&c.id==="ciel")?Math.round(c.maxHp*1.6):c.maxHp,energy:45,state:"idle",attack:null,attackT:0,hitDone:false,spawned:false,
     hurtT:0,blockT:0,blocking:false,crouch:false,walkPhase:0,ko:false,winPose:false,tauntT:0,
-    aiT:0,aiPlan:"approach",flash:0,dhp:c.maxHp};
+    aiT:0,aiPlan:"approach",flash:0,dhp:(S.mode==="arcade"&&S.arcade&&S.arcade.step>=6&&side===1&&c.id==="ciel")?Math.round(c.maxHp*1.6):c.maxHp};
 }
 function startMatch(p1,p2,mode){
   shuffleMaids();
   S.mode=mode||S.mode; S.chosen=[p1,p2]; S.wins=[0,0]; S.round=1; S.winner=-1;
-  const cielIdx=CHARS.findIndex(c=>c.id==="ciel");const themeChar=S.chosen.includes(cielIdx)?cielIdx:S.chosen[Math.random()<.5?0:1];
+  const cielIdx=CHARS.findIndex(c=>c.id==="ciel");const themeChar=S.chosen.includes(cielIdx)?cielIdx:(mode==="arcade"?S.chosen[1]:S.chosen[Math.random()<.5?0:1]);
   S.themeName=CHARS[themeChar].name; playTrack(THEMES[themeChar]);
   S.screen="versus"; S.phase="versus"; S.phaseT=0; voice("versus");
   S.fighters=[makeFighter(p1,0),makeFighter(p2,1)];
@@ -292,7 +292,7 @@ function voice(n){const a=VOICES[n];if(!a||S.muted)return;try{a.currentTime=0;co
 function announce(txt){S.announce=txt;S.announceT=0;voice(txt==="ROUND 1"?"round1":txt==="ROUND 2"?"round2":txt==="ROUND 3"?"round3":txt==="FIGHT!"?"fight":txt==="K.O.!"?"ko":txt==="TEMPO!"?"tempo":"");}
 function toSelect(){S.screen="select";S.selectStep=0;S.cursor=0;S.chosen=[-1,-1];S.paused=false;S.themeName="";playTrack("musica-selezione.mp3");voice("scegli-eroe");}
 function toTitle(){S.screen="title";S.paused=false;S.themeName="";playTrack("musica.mp3");}
-const MENU=[{mode:"arcade",label:"ARCADE",desc:"Scala tutti gli avversari, finale contro te stesso"},
+const MENU=[{mode:"arcade",label:"ARCADE",desc:"5 tappe, mirror e boss finale"},
  {mode:"cpu",label:"VS CPU",desc:"Una sfida singola contro il computer"},
  {mode:"2p",label:"2 GIOCATORI",desc:"Due lottatori sulla stessa tastiera"},
  {mode:"cpucpu",label:"CPU VS CPU",desc:"Guarda le CPU picchiarsi da sole"}];
@@ -318,7 +318,7 @@ function aiInput(f,opp,dt){
   f.aiT-=dt;
   const dist=Math.abs(opp.x-f.x), dir=opp.x>f.x?1:-1;
   if(f.aiT<=0){
-    f.aiT=rnd(.16,.38);
+    f.aiT=(S.mode==="arcade"&&S.arcade&&S.arcade.step>=6&&f.c.id==="ciel")?rnd(.07,.18):rnd(.16,.38);
     const r=Math.random();
     if(dist>620)f.aiPlan=r<.72?"approach":(r<.88?"special":"jumpin");
     else if(dist>330)f.aiPlan=r<.6?"approach":(r<.78?"special":(r<.9?"jumpin":"retreat"));
@@ -979,10 +979,10 @@ function drawHUD(){
     const x=i===0?46:W-46-512,y=34,w=512,h=30,dir=i===0?1:-1;
     ctx.save();ctx.translate(i===0?x:x+w,y);ctx.scale(dir,1);
     ctx.fillStyle="rgba(5,5,20,.82)";ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w,0);ctx.lineTo(w-22,h);ctx.lineTo(0,h);ctx.closePath();ctx.fill();
-    ctx.fillStyle="#3d0d14";const dw=(w-32)*clamp(f.dhp/f.c.maxHp,0,1);
+    ctx.fillStyle="#3d0d14";const dw=(w-32)*clamp(f.dhp/(f.maxHp||f.c.maxHp),0,1);
     ctx.beginPath();ctx.moveTo(5,5);ctx.lineTo(5+dw,5);ctx.lineTo(Math.max(5,5+dw-14),h-5);ctx.lineTo(5,h-5);ctx.closePath();ctx.fill();
     const g=ctx.createLinearGradient(0,0,w,0);g.addColorStop(0,"#ffffff");g.addColorStop(.45,"#ff2233");g.addColorStop(1,"#8f0a18");
-    ctx.fillStyle=g;const fw=(w-32)*clamp(f.hp/f.c.maxHp,0,1);
+    ctx.fillStyle=g;const fw=(w-32)*clamp(f.hp/(f.maxHp||f.c.maxHp),0,1);
     ctx.beginPath();ctx.moveTo(5,5);ctx.lineTo(5+fw,5);ctx.lineTo(Math.max(5,5+fw-14),h-5);ctx.lineTo(5,h-5);ctx.closePath();ctx.fill();
     ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w,0);ctx.lineTo(w-22,h);ctx.lineTo(0,h);ctx.closePath();ctx.stroke();
     ctx.restore();
@@ -1045,7 +1045,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.88",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.89",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
@@ -1202,7 +1202,7 @@ function drawVersus(){
     ctx.drawImage(vsImg,-vw/2,-vh/2,vw,vh);
   }else txt("VS",0,0,118,"#ff2233","center",900,"#ffffff");
   ctx.restore();
-  if(S.mode==="arcade"&&S.arcade)txt("ARCADE — TAPPA "+(S.arcade.step+1)+" / "+S.arcade.order.length,W/2,398,24,"#ffd21f","center",900,"rgba(0,0,0,.85)");
+  if(S.mode==="arcade"&&S.arcade)txt(S.arcade.step>=6?"BOSS FINALE":"ARCADE — TAPPA "+(S.arcade.step+1)+" / "+S.arcade.order.length,W/2,398,24,"#ffd21f","center",900,"rgba(0,0,0,.85)");
   if(S.themeName)txt("♪ TEMA: "+S.themeName.toUpperCase(),W/2,438,26,"#ffb3ba","center",900,"rgba(0,0,0,.85)");
   txt("STAGE — "+currentStage().name.toUpperCase()+(currentStage().sub?" • "+currentStage().sub:""),W/2,664,27,"#fff","center",900,"rgba(0,0,0,.85)");
 }
@@ -1234,7 +1234,7 @@ function drawMatchEnd(){
   txt("Round vinti: "+S.wins[0]+" — "+S.wins[1]+"   •   "+currentStage().name+" resta sua, per ora.",W/2,402,20,"#c9d2e0","center",600);
   const arc=S.mode==="arcade"&&S.arcade;
   const arcDone=arc&&S.winner===0&&S.arcade.step>=S.arcade.order.length-1;
-  if(arcDone)txt("CAMPIONE DI AKIHABARA!",W/2,436,26,"#ffd21f","center",900,"#8f0a18");
+  if(arcDone){cielUnlocked=true;txt("MA SEI TROPPO FORTE... ora però vai a fare qualcosa di più utile",W/2,436,22,"#ffd21f","center",900,"#8f0a18");}
   else if(arc)txt("Arcade — tappa "+(S.arcade.step+1)+" / "+S.arcade.order.length,W/2,436,20,"#ffd21f","center",800);
   txt(arc?(arcDone?"Invio = menu      Esc/Q = selezione":(S.winner===0?"Invio = prossimo avversario      Esc/Q = selezione":"Invio = riprova      Esc/Q = selezione")):"Invio = rivincita      Esc/Q = selezione",W/2,468,19,"#aab4c4","center",600);
   drawButton(BTN_REMATCH,arc?(arcDone?"MENU":(S.winner===0?"PROSSIMO":"RIPROVA")):"RIVINCITA","#ff2233");drawButton(BTN_SELECT,"SELEZIONE","#d7dde8");
@@ -1289,8 +1289,8 @@ function draw(){
 function chooseChar(i){
   audioInit();sfx.confirm();
   if(S.mode==="arcade"){
-    const others=CHARS.map((c,j)=>j).filter(j=>j!==i&&j<5).sort(()=>Math.random()-.5);
-    S.arcade={step:0,order:others.concat([i])};
+    let others=CHARS.map((c,j)=>j).filter(j=>j!==i&&j<5).sort(()=>Math.random()-.5);while(others.length<5)others.push(others[Math.floor(Math.random()*others.length)]);others=others.slice(0,5);
+    S.arcade={step:0,order:others.concat([i,5])};
     S.chosen=[i,S.arcade.order[0]];toStageSelect();return;
   }
   if(S.selectStep===0){S.chosen[0]=i;S.selectStep=1;S.cursor=(i+1)%CHARS.length;}
