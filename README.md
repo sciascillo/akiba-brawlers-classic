@@ -1,10 +1,10 @@
-# 🥊 Akiba Brawlers — v0.83
+# 🥊 Akiba Brawlers Classic — v0.84
 
 **▶ [GIOCA ORA](https://sciascillo.github.io/akiba-brawlers/)**
 
-![Akiba Brawlers](assets/logo.png)
+![Akiba Brawlers Classic](assets/logo.png)
 
-![Akiba Brawlers — Akihabara](anteprima.jpg?v=2)
+![Akiba Brawlers Classic — Akihabara](anteprima.jpg?v=2)
 
 Picchiaduro 2D giocabile nel browser: **5 lottatori** e **7 stage animati**
 tra Tokyo e Osaka — Akihabara, Tempio Sensoji, Dotonbori Ponte, Kabukicho
@@ -13,7 +13,7 @@ davanti alla folla. Sprite, stage, logo, musiche e voce dell'annunciatore
 forniti da Francesco.
 
 Nato come "Super Mugen Fighter", dalla v0.3 il gioco si chiama
-**Akiba Brawlers**, con restyling completo rosso/nero/bianco in stile logo.
+**Akiba Brawlers Classic**, con restyling completo rosso/nero/bianco in stile logo.
 
 ## Roster
 

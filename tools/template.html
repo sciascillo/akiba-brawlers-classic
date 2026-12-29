@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Akiba Brawlers</title>
+<title>Akiba Brawlers Classic</title>
 <link rel="icon" href="__FAVICON_DATA__">
 <meta name="description" content="Picchiaduro 2D giocabile nel browser.">
-<meta property="og:title" content="Akiba Brawlers">
+<meta property="og:title" content="Akiba Brawlers Classic">
 <meta property="og:description" content="Picchiaduro 2D giocabile nel browser.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sciascillo.github.io/akiba-brawlers/">
 <meta property="og:image" content="https://sciascillo.github.io/akiba-brawlers/anteprima.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Akiba Brawlers">
+<meta name="twitter:title" content="Akiba Brawlers Classic">
 <meta name="twitter:description" content="Picchiaduro 2D giocabile nel browser.">
 <meta name="twitter:image" content="https://sciascillo.github.io/akiba-brawlers/anteprima.jpg">
 <style>
@@ -72,7 +72,7 @@
 </head>
 <body>
 <header>
-  <img id="logoHead" src="__LOGO_DATA__" alt="Akiba Brawlers">
+  <img id="logoHead" src="__LOGO_DATA__" alt="Akiba Brawlers Classic">
 </header>
 
 <div id="wrap">
@@ -94,7 +94,7 @@
 <div id="rotate">
   <div class="phone">📱</div>
   <h2>RUOTA IL TELEFONO</h2>
-  <p>Akiba Brawlers si gioca in orizzontale: gira il cellulare per vedere tutto Akihabara.</p>
+  <p>Akiba Brawlers Classic si gioca in orizzontale: gira il cellulare per vedere tutto Akihabara.</p>
   <button id="btnRotateOk">GIOCA COMUNQUE</button>
 </div>
 
@@ -110,7 +110,7 @@
   Accovacciato + pugno/calcio = colpi bassi e spazzata. Puoi colpire anche in salto.
 </div>
 
-<footer>Akiba Brawlers — stage e sprite dei personaggi forniti da Francesco.<br>Motore, animazioni ed effetti creati per questo progetto. Musiche fornite da Francesco: «Burro d'aracnidi — Start Song», «Select Your Challenger» e i temi dei lottatori.</footer>
+<footer>Akiba Brawlers Classic — stage e sprite dei personaggi forniti da Francesco.<br>Motore, animazioni ed effetti creati per questo progetto. Musiche fornite da Francesco: «Burro d'aracnidi — Start Song», «Select Your Challenger» e i temi dei lottatori.</footer>
 
 <script>
 "use strict";
@@ -215,7 +215,7 @@ function setKey(code,down){ if(down){ if(!keys.has(code))pressed.add(code); keys
 
 /* ---------- Audio sintetizzato ---------- */
 let AC=null,master=null;
-const THEMES=["tema-sciascillo-v2.mp3","tema-bass.mp3","tema-zechs.mp3","tema-momo.mp3","tema-enigmimmo.mp3"];
+const THEMES=["tema-sciascillo-classic.mp3","tema-bass-classic.mp3","tema-zechs.mp3","tema-momo.mp3","tema-enigmimmo.mp3"];
 const bgm=(typeof Audio!=="undefined")?new Audio("musica.mp3"):null;
 let currentTrack="musica.mp3";
 if(bgm){bgm.loop=true;bgm.preload="auto";bgm.volume=.2;}
@@ -1033,7 +1033,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.83",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.84",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
