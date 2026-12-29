@@ -223,7 +223,7 @@ function setKey(code,down){ if(down){ if(!keys.has(code))pressed.add(code); keys
 
 /* ---------- Audio sintetizzato ---------- */
 let AC=null,master=null;
-const THEMES=["tema-sciascillo-classic.mp3","tema-bass-classic.mp3","tema-zechs.mp3","tema-momo.mp3","tema-enigmimmo.mp3","tema-enigmimmo.mp3"];
+const THEMES=["tema-sciascillo-classic.mp3","tema-bass-classic.mp3","tema-zechs.mp3","tema-momo.mp3","tema-enigmimmo.mp3","tema-ciel-classic.mp3"];
 const bgm=(typeof Audio!=="undefined")?new Audio("musica.mp3"):null;
 let currentTrack="musica.mp3";
 if(bgm){bgm.loop=true;bgm.preload="auto";bgm.volume=.2;}
@@ -269,7 +269,7 @@ function makeFighter(charIdx,side){
 function startMatch(p1,p2,mode){
   shuffleMaids();
   S.mode=mode||S.mode; S.chosen=[p1,p2]; S.wins=[0,0]; S.round=1; S.winner=-1;
-  const themeChar=S.chosen[Math.random()<.5?0:1];
+  const cielIdx=CHARS.findIndex(c=>c.id==="ciel");const themeChar=S.chosen.includes(cielIdx)?cielIdx:S.chosen[Math.random()<.5?0:1];
   S.themeName=CHARS[themeChar].name; playTrack(THEMES[themeChar]);
   S.screen="versus"; S.phase="versus"; S.phaseT=0; voice("versus");
   S.fighters=[makeFighter(p1,0),makeFighter(p2,1)];
@@ -1045,7 +1045,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.87",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.88",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
