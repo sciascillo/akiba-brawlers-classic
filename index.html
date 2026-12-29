@@ -157,7 +157,7 @@ const ANNUNCI={};
 ["round1","round2","round3","fight","ko","tempo","vs"].forEach(n=>{const im=new Image();im.src="assets/annunci/"+n+".png";ANNUNCI[n]=im;});
 const MAIDS=[[7, 0, 139, 232], [167, 0, 128, 232], [331, 0, 111, 232], [489, 0, 111, 232], [645, 0, 120, 232], [774, 0, 150, 232], [932, 0, 145, 232], [0, 232, 154, 232], [154, 232, 154, 232], [308, 232, 154, 232], [462, 232, 154, 232], [616, 232, 137, 232], [799, 232, 102, 232], [951, 232, 106, 232], [7, 464, 139, 232], [154, 464, 154, 232], [308, 464, 146, 232], [463, 464, 153, 232], [616, 464, 154, 232], [775, 464, 140, 232], [933, 464, 143, 232], [21, 696, 111, 232], [163, 696, 133, 232], [330, 696, 113, 232], [490, 696, 104, 232], [621, 696, 148, 232], [770, 696, 149, 232], [929, 696, 149, 232]];
 const SPEC={};
-["zaku","emil","renault-ft","lettera","nobu","cart-0","cart-1","cart-2","cart-3","cart-4","cart-5"].forEach(id=>{
+["zaku","emil","renault-ft","lettera","nobu","nobu-0","nobu-1","nobu-2","nobu-3","nobu-4","nobu-5","nobu-6","cart-0","cart-1","cart-2","cart-3","cart-4","cart-5"].forEach(id=>{
   const im=new Image();im.src="assets/specials/"+id+".png";SPEC[id]=im;
 });
 ["sciascillo","bass","zechs","momo","enigmimmo","ciel"].forEach(id=>{
@@ -207,7 +207,7 @@ const CHARS=[
   speed:1.05,power:1.0,jump:1.05,maxHp:100,
   anim:{idle:[0,1,2,3],walk:[8,9,10,11,12,10],crouch:[13,14],jump:[17,18],punch:[19,20],cpunch:[21,22],kick:[23,24,25,26],sweep:[29],special:[27,28],block:[31],hurt:[32,33],ko:[34],win:[27],taunt:[27]}},
  {id:"ciel",name:"Ciel",title:"La segreta",desc:"Capelli blu, fiamme viola e un gattone.",special:"Nobu!",
-  quote:"Nobu, pensaci tu.",accent:"#7a5cff",projColor:"#7a5cff",scale:1.82,
+  quote:"Nobu, pensaci tu.",accent:"#7a5cff",projColor:"#7a5cff",scale:1.45,
   speed:1.08,power:1.02,jump:1.06,maxHp:102,
   anim:{idle:[0,1,2],walk:[3,4,0],crouch:[5],jump:[7],punch:[8,9],cpunch:[10],kick:[11,13],sweep:[10],special:[14],block:[6],hurt:[16,17],ko:[19],win:[22],taunt:[23]}}
 ];
@@ -472,7 +472,7 @@ function updateFighter(f,opp,inp,dt){
         }else if(f.c.id==="ciel"){
           S.projectiles.push({kind:"nobu",img:SPEC.nobu,size:330,x:f.x<640?-220:W+220,y:GROUND-120,
             vx:f.facing*820,vy:0,owner:f.side,color:"#7a5cff",t:0,dmg:6,spin:0});
-          floater(f.x+f.facing*200,f.y-380,"NOBU!","#b9a5ff");sfx.beam();
+          floater(f.x+f.facing*200,f.y-380,"NOBU!","#b9a5ff");tone(880,.28,"sine",.5,420);setTimeout(()=>tone(660,.22,"sine",.4,380),90);
         }else if(f.c.id==="enigmimmo"){
           // Lettera Minatoria: danno 1 ma confusione 3 secondi
           S.projectiles.push({kind:"lettera",img:SPEC.lettera,size:170,x:f.x+f.facing*130,y:f.y-215,
@@ -955,6 +955,7 @@ function drawFighter(f,scaleMul){
 }
 function drawProjectile(p){
   if(p.delay>0)return;
+  if(p.kind==="nobu")p.img=SPEC["nobu-"+(Math.floor(p.t*10)%7)]||p.img;
   if(p.img&&p.img.complete&&p.img.naturalWidth){
     ctx.save();ctx.translate(p.x,p.y);
     ctx.shadowColor=p.color;ctx.shadowBlur=p.kind==="cart"?12:34;
@@ -1045,7 +1046,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.89",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.90",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
