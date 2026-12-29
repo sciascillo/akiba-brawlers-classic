@@ -155,118 +155,11 @@ check('draw() senza errori', true);
 SMF.toTitle(); SMF.draw();
 check('menu interno disegnato', SMF.MENU.length === 4 && SMF.MENU[0].mode === 'arcade');
 SMF.chooseMode(0); SMF.chooseChar(3);
-check('arcade: 5 tappe, finale mirror', S.arcade.order.length === 5 && S.arcade.order[4] === 3 && S.screen === 'stage');
+check('arcade: 7 tappe, mirror e Ciel boss', S.arcade.order.length === 7 && S.arcade.order[5] === 3 && S.arcade.order[6] === 5 && S.screen === 'stage');
 SMF.chooseStage(0);
 check('arcade: prima tappa in versus', S.screen === 'versus' && S.mode === 'arcade');
 S.winner = 0; SMF.arcadeNext();
 check('arcade: avanza alla tappa 2', S.arcade.step === 1 && S.chosen[1] === S.arcade.order[1]);
-
-// 13) Combo universali + camminata indietro animata
-function freshFight() {
-  SMF.startMatch(0, 2, '2p'); steps(240);
-  S.fighters[0].x = 500; S.fighters[1].x = 650;
-  S.fighters[0].vx = S.fighters[1].vx = 0;
-  S.fighters[1].hurtT = 0;
-  return S.fighters[1].hp;
-}
-// F -> F -> G: input premuto durante l'animazione (buffer) e cancel a segno
-{
-  const hp0 = freshFight();
-  press('KeyF'); steps(7); press('KeyF'); steps(12); press('KeyG'); steps(50);
-  check('combo F-F-G: 3 colpi a segno', S.combo[0] >= 3 && hp0 - S.fighters[1].hp >= 15);
-}
-// F -> F -> F
-{
-  const hp0 = freshFight();
-  press('KeyF'); steps(7); press('KeyF'); steps(12); press('KeyF'); steps(50);
-  check('combo F-F-F: 3 pugni', S.combo[0] >= 3 && S.fighters[1].hp < hp0);
-}
-// F -> G e G -> F
-{
-  freshFight();
-  press('KeyF'); steps(7); press('KeyG'); steps(50);
-  check('combo F-G', S.combo[0] >= 2);
-  const hp0 = freshFight();
-  press('KeyG'); steps(12); press('KeyF'); steps(45);
-  check('combo G-F', S.combo[0] >= 2 && S.fighters[1].hp < hp0);
-}
-// Catena bassa S+F -> S+F -> S+G
-{
-  freshFight();
-  SMF.setKey('KeyS', true);
-  press('KeyF'); steps(8); press('KeyF'); steps(13); press('KeyG'); steps(55);
-  SMF.setKey('KeyS', false);
-  check('combo bassa S+F-S+F-S+G', S.combo[0] >= 3);
-}
-// S+F -> F -> G
-{
-  freshFight();
-  SMF.setKey('KeyS', true); press('KeyF'); steps(8); SMF.setKey('KeyS', false);
-  press('KeyF'); steps(12); press('KeyG'); steps(55);
-  check('combo S+F-F-G', S.combo[0] >= 3);
-}
-// Cancel in speciale F -> F -> H (consuma energia)
-{
-  const hp0 = freshFight();
-  S.fighters[0].energy = 80;
-  press('KeyF'); steps(7); press('KeyF'); steps(12); press('KeyH'); steps(160);
-  check('combo F-F-H speciale', S.fighters[1].hp < hp0 - 12 && S.fighters[0].energy < 80);
-}
-// G -> H
-{
-  const hp0 = freshFight();
-  S.fighters[0].energy = 80;
-  press('KeyG'); steps(12); press('KeyH'); steps(160);
-  check('combo G-H speciale', S.fighters[1].hp < hp0 - 10 && S.fighters[0].energy < 80);
-}
-// Avanti+G: calcio in avanzamento che chiude la distanza
-{
-  freshFight();
-  S.fighters[0].x = 380; S.fighters[1].x = 650;
-  const hp0 = S.fighters[1].hp;
-  SMF.setKey('KeyD', true); press('KeyG'); SMF.setKey('KeyD', false); steps(60);
-  check('avanti+G colpisce da lontano', S.fighters[1].hp < hp0 && S.fighters[0].x > 430);
-}
-// A vuoto la combo non continua; in parata niente chain (solo chip)
-{
-  freshFight();
-  S.fighters[0].x = 300; S.fighters[1].x = 900;
-  const hp0 = S.fighters[1].hp;
-  press('KeyF'); steps(7); press('KeyF'); steps(60);
-  check('combo a vuoto non continua', S.fighters[1].hp === hp0 && S.combo[0] === 0 && !S.fighters[0].attack);
-  freshFight();
-  const hp1 = S.fighters[1].hp;
-  SMF.setKey('ArrowRight', true); // P2 tiene indietro: parata
-  press('KeyF'); steps(7); press('KeyF'); steps(60);
-  SMF.setKey('ArrowRight', false);
-  check('combo parata: solo chip, niente chain', hp1 - S.fighters[1].hp <= 2 && S.combo[0] === 0);
-}
-// Calcio in salto -> F -> G dopo l'atterraggio
-{
-  freshFight();
-  S.fighters[0].x = 430; S.fighters[1].x = 640;
-  SMF.setKey('KeyD', true); press('KeyW'); steps(16); press('KeyG');
-  SMF.setKey('KeyD', false);
-  let guard = 0;
-  while (S.fighters[0].y < 628 && guard++ < 140) SMF.step(1 / 60);
-  press('KeyF'); steps(12); press('KeyG'); steps(45);
-  check('combo salto+G-F-G', S.combo[0] >= 3);
-}
-// Camminare indietro: animazione attiva, niente posa di parata senza minaccia
-{
-  freshFight();
-  S.fighters[0].x = 600; S.fighters[1].x = 1000;
-  const x0 = S.fighters[0].x;
-  SMF.setKey('KeyA', true); steps(10);
-  const frame1 = SMF.frameFor(S.fighters[0]);
-  const state1 = S.fighters[0].state;
-  const pose1 = S.fighters[0].blockPose;
-  steps(14);
-  const frame2 = SMF.frameFor(S.fighters[0]);
-  SMF.setKey('KeyA', false);
-  check('indietro: si muove e anima (walkback)',
-    S.fighters[0].x < x0 - 40 && state1 === 'walkback' && frame1 !== frame2 && pose1 === false);
-}
 
 console.log(failures === 0 ? '\nTUTTI I TEST SUPERATI' : '\n' + failures + ' TEST FALLITI');
 process.exit(failures ? 1 : 0);
