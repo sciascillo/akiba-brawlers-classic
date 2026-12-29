@@ -157,12 +157,12 @@ const ANNUNCI={};
 ["round1","round2","round3","fight","ko","tempo","vs"].forEach(n=>{const im=new Image();im.src="assets/annunci/"+n+".png";ANNUNCI[n]=im;});
 const MAIDS=[[7, 0, 139, 232], [167, 0, 128, 232], [331, 0, 111, 232], [489, 0, 111, 232], [645, 0, 120, 232], [774, 0, 150, 232], [932, 0, 145, 232], [0, 232, 154, 232], [154, 232, 154, 232], [308, 232, 154, 232], [462, 232, 154, 232], [616, 232, 137, 232], [799, 232, 102, 232], [951, 232, 106, 232], [7, 464, 139, 232], [154, 464, 154, 232], [308, 464, 146, 232], [463, 464, 153, 232], [616, 464, 154, 232], [775, 464, 140, 232], [933, 464, 143, 232], [21, 696, 111, 232], [163, 696, 133, 232], [330, 696, 113, 232], [490, 696, 104, 232], [621, 696, 148, 232], [770, 696, 149, 232], [929, 696, 149, 232]];
 const SPEC={};
-["zaku","emil","renault-ft","lettera","cart-0","cart-1","cart-2","cart-3","cart-4","cart-5"].forEach(id=>{
+["zaku","emil","renault-ft","lettera","nobu","cart-0","cart-1","cart-2","cart-3","cart-4","cart-5"].forEach(id=>{
   const im=new Image();im.src="assets/specials/"+id+".png";SPEC[id]=im;
 });
-["sciascillo","bass","zechs","momo","enigmimmo"].forEach(id=>{
-  const p=new Image();p.src="assets/portraits/"+id+(id==="sciascillo"?"-v8":id==="momo"||id==="enigmimmo"?"-v7":"-v5")+".png";PORTRAITS[id]=p;
-  const e=new Image();e.src="assets/eyes/"+id+(id==="sciascillo"?"-v8":"-v2")+".jpg";EYES[id]=e;
+["sciascillo","bass","zechs","momo","enigmimmo","ciel"].forEach(id=>{
+  const p=new Image();p.src="assets/portraits/"+id+(id==="ciel"?"-v1":id==="sciascillo"?"-v8":id==="momo"||id==="enigmimmo"?"-v7":"-v5")+".png";PORTRAITS[id]=p;
+  const e=new Image();e.src="assets/eyes/"+id+(id==="ciel"?"-v1":id==="sciascillo"?"-v8":"-v2")+".jpg";EYES[id]=e;
 });
 
 /* ---------- Stage / livelli ----------
@@ -205,8 +205,13 @@ const CHARS=[
  {id:"enigmimmo",name:"Enigmimmo",title:"L'ombra enigmatica",desc:"Nessuno sa chi sia. Tutti ricevono le sue lettere.",special:"Lettera Minatoria",
   quote:"Hai ricevuto la mia lettera?",accent:"#b44dff",projColor:"#b44dff",scale:1.82,
   speed:1.05,power:1.0,jump:1.05,maxHp:100,
-  anim:{idle:[0,1,2,3],walk:[8,9,10,11,12,10],crouch:[13,14],jump:[17,18],punch:[19,20],cpunch:[21,22],kick:[23,24,25,26],sweep:[29],special:[27,28],block:[31],hurt:[32,33],ko:[34],win:[27],taunt:[27]}}
+  anim:{idle:[0,1,2,3],walk:[8,9,10,11,12,10],crouch:[13,14],jump:[17,18],punch:[19,20],cpunch:[21,22],kick:[23,24,25,26],sweep:[29],special:[27,28],block:[31],hurt:[32,33],ko:[34],win:[27],taunt:[27]}},
+ {id:"ciel",name:"Ciel",title:"La segreta",desc:"Capelli blu, fiamme viola e un gattone.",special:"Nobu!",
+  quote:"Nobu, pensaci tu.",accent:"#7a5cff",projColor:"#7a5cff",scale:1.82,
+  speed:1.08,power:1.02,jump:1.06,maxHp:102,
+  anim:{idle:[0,1,2],walk:[3,4,0],crouch:[5],jump:[7],punch:[8,9],cpunch:[10],kick:[11,13],sweep:[10],special:[14],block:[6],hurt:[16,17],ko:[19],win:[22],taunt:[23]}}
 ];
+let cielUnlocked=false;const rosterN=()=>cielUnlocked?CHARS.length:5;
 
 /* ---------- Stato ---------- */
 const S={screen:"intro",introT:0,mode:"cpu",time:0,phase:"intro",phaseT:0,round:1,wins:[0,0],timer:60,
@@ -218,7 +223,7 @@ function setKey(code,down){ if(down){ if(!keys.has(code))pressed.add(code); keys
 
 /* ---------- Audio sintetizzato ---------- */
 let AC=null,master=null;
-const THEMES=["tema-sciascillo-classic.mp3","tema-bass-classic.mp3","tema-zechs.mp3","tema-momo.mp3","tema-enigmimmo.mp3"];
+const THEMES=["tema-sciascillo-classic.mp3","tema-bass-classic.mp3","tema-zechs.mp3","tema-momo.mp3","tema-enigmimmo.mp3","tema-enigmimmo.mp3"];
 const bgm=(typeof Audio!=="undefined")?new Audio("musica.mp3"):null;
 let currentTrack="musica.mp3";
 if(bgm){bgm.loop=true;bgm.preload="auto";bgm.volume=.2;}
@@ -464,6 +469,10 @@ function updateFighter(f,opp,inp,dt){
           floater(f.x+f.facing*210,f.y-390,"LA COMETA ROSSA","#ff5b6a");
           S.shake=Math.max(S.shake,8);sfx.beam();
           sparks(f.x+f.facing*150,f.y-250,"#ff2233",26,520);
+        }else if(f.c.id==="ciel"){
+          S.projectiles.push({kind:"nobu",img:SPEC.nobu,size:330,x:f.x<640?-220:W+220,y:GROUND-120,
+            vx:f.facing*820,vy:0,owner:f.side,color:"#7a5cff",t:0,dmg:6,spin:0});
+          floater(f.x+f.facing*200,f.y-380,"NOBU!","#b9a5ff");sfx.beam();
         }else if(f.c.id==="enigmimmo"){
           // Lettera Minatoria: danno 1 ma confusione 3 secondi
           S.projectiles.push({kind:"lettera",img:SPEC.lettera,size:170,x:f.x+f.facing*130,y:f.y-215,
@@ -1015,7 +1024,7 @@ function drawAnnouncement(){
   }
   ctx.restore();
 }
-function cardRect(i){const row=Math.floor(i/3),inRow=row===0?3:2;return{x:W/2-(inRow*112-8)/2+(i%3)*112,y:140+row*112,w:104,h:104};}
+function cardRect(i){const row=Math.floor(i/3),inRow=cielUnlocked?3:(row===0?3:2);return{x:W/2-(inRow*112-8)/2+(i%3)*112,y:140+row*112,w:104,h:104};}
 function drawLogo(cx,cy,width){
   if(logoImg.complete&&logoImg.naturalWidth){
     const h=width*logoImg.naturalHeight/logoImg.naturalWidth;
@@ -1036,7 +1045,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.86",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.87",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
@@ -1115,19 +1124,19 @@ function drawSelect(){
   const who=S.mode==="arcade"?"ARCADE — SCEGLI IL TUO LOTTATORE":(S.mode==="cpucpu"?(S.selectStep===0?"SCEGLI LA CPU 1":"SCEGLI LA CPU 2"):(S.selectStep===0?"GIOCATORE 1":(S.mode==="cpu"?"SCEGLI L'AVVERSARIO CPU":"GIOCATORE 2")));
   txt(who,W/2,80,19,S.selectStep===0?"#ff5b6a":"#d7dde8","center",900,"rgba(0,0,0,.85)");
   const leftIdx=S.selectStep===0?S.cursor:S.chosen[0];
-  const rightIdx=S.selectStep===1?S.cursor:(S.chosen[1]>=0?S.chosen[1]:(S.cursor+1)%CHARS.length);
+  const rightIdx=S.selectStep===1?S.cursor:(S.chosen[1]>=0?S.chosen[1]:(S.cursor+1)%rosterN());
   drawBigPortrait(leftIdx,0,S.mode==="cpucpu"?"CPU 1":"P1");
   drawBigPortrait(rightIdx,1,S.mode==="2p"?"P2":(S.mode==="cpucpu"?"CPU 2":"CPU"));
-  for(let i0=0;i0<CHARS.length;i0++){const row=Math.floor(i0/3),col=i0%3;
+  for(let i0=0;i0<rosterN();i0++){const row=Math.floor(i0/3),col=i0%3;
     const i=row*3+col,r=cardRect(i);
     ctx.fillStyle="rgba(8,6,26,.92)";rr(r.x,r.y,r.w,r.h,12);ctx.fill();
-    if(i<CHARS.length){
+    if(i<rosterN()){
       const c=CHARS[i],por=PORTRAITS[c.id];
       if(por&&por.complete&&por.naturalWidth)drawPortraitCover(por,r.x+3,r.y+3,r.w-6,r.h-6,false,1);
       if(S.chosen[0]===i)txt(S.mode==="cpucpu"?"CPU1":"P1",r.x+26,r.y+18,15,"#ff5b6a","center",900,"#000");
       if(S.chosen[1]===i)txt(S.mode==="2p"?"P2":"CPU",r.x+r.w-26,r.y+18,15,"#d7dde8","center",900,"#000");
     }
-    const active=i<CHARS.length&&(S.cursor===i||S.hover===i);
+    const active=i<rosterN()&&(S.cursor===i||S.hover===i);
     ctx.strokeStyle=active?"#ffd21f":"rgba(200,164,21,.65)";ctx.lineWidth=active?5:2;
     if(active){ctx.shadowColor="#ffd21f";ctx.shadowBlur=16;}
     rr(r.x,r.y,r.w,r.h,12);ctx.stroke();ctx.shadowBlur=0;
@@ -1280,7 +1289,7 @@ function draw(){
 function chooseChar(i){
   audioInit();sfx.confirm();
   if(S.mode==="arcade"){
-    const others=CHARS.map((c,j)=>j).filter(j=>j!==i).sort(()=>Math.random()-.5);
+    const others=CHARS.map((c,j)=>j).filter(j=>j!==i&&j<5).sort(()=>Math.random()-.5);
     S.arcade={step:0,order:others.concat([i])};
     S.chosen=[i,S.arcade.order[0]];toStageSelect();return;
   }
@@ -1310,7 +1319,11 @@ function step(dtReal){
   for(let i=0;i<2;i++){S.comboT[i]-=dt;if(S.comboT[i]<=0)S.combo[i]=0;}
 
   if(S.screen==="title"){
-    if(pressed.has("Enter")||pressed.has("Space")||pressed.has("KeyF")){audioInit();sfx.confirm();toMenu();}
+    const seq=["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight"];
+    window._cheat=window._cheat||0;
+    if(pressed.has(seq[window._cheat]))window._cheat++;else if(pressed.size&&!pressed.has("Enter"))window._cheat=pressed.has(seq[0])?1:0;
+    if(window._cheat>=seq.length&&pressed.has("Enter")){cielUnlocked=true;window._cheat=0;audioInit();sfx.confirm();floater(W/2,300,"CIEL SBLOCCATA!","#b9a5ff");toMenu();}
+    else if(pressed.has("Enter")||pressed.has("Space")||pressed.has("KeyF")){audioInit();sfx.confirm();toMenu();}
   }else if(S.screen==="menu"){
     if(pressed.has("KeyW")||pressed.has("ArrowUp")){S.menuCursor=(S.menuCursor+MENU.length-1)%MENU.length;sfx.select();}
     if(pressed.has("KeyS")||pressed.has("ArrowDown")){S.menuCursor=(S.menuCursor+1)%MENU.length;sfx.select();}
@@ -1321,9 +1334,9 @@ function step(dtReal){
     const leftP=p2turn?pressed.has("ArrowLeft"):pressed.has("KeyA");
     const rightP=p2turn?pressed.has("ArrowRight"):pressed.has("KeyD");
     const okP=p2turn?pressed.has("Comma"):pressed.has("KeyF");
-    if(leftP){S.cursor=(S.cursor+CHARS.length-1)%CHARS.length;sfx.select();}
-    if(rightP){S.cursor=(S.cursor+1)%CHARS.length;sfx.select();}
-    if(pressed.has("KeyR")&&S.mode!=="2p")chooseChar(Math.floor(Math.random()*CHARS.length));
+    if(leftP){S.cursor=(S.cursor+rosterN()-1)%rosterN();sfx.select();}
+    if(rightP){S.cursor=(S.cursor+1)%rosterN();sfx.select();}
+    if(pressed.has("KeyR")&&S.mode!=="2p")chooseChar(Math.floor(Math.random()*rosterN()));
     else if(okP||pressed.has("Enter"))chooseChar(S.cursor);
     if(pressed.has("Escape"))toMenu();
   }else if(S.screen==="stage"){
@@ -1383,7 +1396,7 @@ function canvasPos(e){const r=canvas.getBoundingClientRect();
 canvas.addEventListener('mousemove',e=>{const p=canvasPos(e);S.hover=-1;S.menuHover=-1;
   if(S.screen==="menu")MENU.forEach((m,i)=>{const r=menuRect(i);
     if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h){S.menuHover=i;S.menuCursor=i;}});
-  if(S.screen==="select")CHARS.forEach((c,i)=>{const r=cardRect(i);
+  if(S.screen==="select")CHARS.slice(0,rosterN()).forEach((c,i)=>{const r=cardRect(i);
     if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h)S.hover=i;});
   S.stageHover=-1;
   if(S.screen==="stage")STAGES.forEach((st,i)=>{const r=stageRect(i);
@@ -1394,7 +1407,7 @@ canvas.addEventListener('click',e=>{
   if(S.screen==="menu"){let hit=-1;MENU.forEach((m,i)=>{const r=menuRect(i);
     if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h)hit=i;});
     if(hit>=0)chooseMode(hit);return;}
-  if(S.screen==="select"){CHARS.forEach((c,i)=>{const r=cardRect(i);
+  if(S.screen==="select"){CHARS.slice(0,rosterN()).forEach((c,i)=>{const r=cardRect(i);
     if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h)chooseChar(i);});return;}
   if(S.screen==="stage"){STAGES.forEach((st,i)=>{const r=stageRect(i);
     if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h)chooseStage(i);});return;}
