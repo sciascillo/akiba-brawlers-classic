@@ -9,12 +9,12 @@
 <meta property="og:title" content="Akiba Brawlers Classic">
 <meta property="og:description" content="Picchiaduro 2D giocabile nel browser.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://sciascillo.github.io/akiba-brawlers/">
-<meta property="og:image" content="https://sciascillo.github.io/akiba-brawlers/anteprima.jpg">
+<meta property="og:url" content="https://sciascillo.github.io/akiba-brawlers-classic/">
+<meta property="og:image" content="https://sciascillo.github.io/akiba-brawlers-classic/anteprima.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Akiba Brawlers Classic">
 <meta name="twitter:description" content="Picchiaduro 2D giocabile nel browser.">
-<meta name="twitter:image" content="https://sciascillo.github.io/akiba-brawlers/anteprima.jpg">
+<meta name="twitter:image" content="https://sciascillo.github.io/akiba-brawlers-classic/anteprima.jpg">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{background:#08080d;color:#fff;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px 10px 26px;background-image:radial-gradient(900px 500px at 50% -10%,#4a0d16 0%,#08080d 62%)}
@@ -1012,7 +1012,7 @@ function drawAnnouncement(){
   }
   ctx.restore();
 }
-function cardRect(i){return{x:476+(i%3)*112,y:124+Math.floor(i/3)*112,w:104,h:104};}
+function cardRect(i){const row=Math.floor(i/3),inRow=row===0?3:2;return{x:W/2-(inRow*112-8)/2+(i%3)*112,y:140+row*112,w:104,h:104};}
 function drawLogo(cx,cy,width){
   if(logoImg.complete&&logoImg.naturalWidth){
     const h=width*logoImg.naturalHeight/logoImg.naturalWidth;
@@ -1033,7 +1033,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.84",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.85",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
@@ -1115,7 +1115,7 @@ function drawSelect(){
   const rightIdx=S.selectStep===1?S.cursor:(S.chosen[1]>=0?S.chosen[1]:(S.cursor+1)%CHARS.length);
   drawBigPortrait(leftIdx,0,S.mode==="cpucpu"?"CPU 1":"P1");
   drawBigPortrait(rightIdx,1,S.mode==="2p"?"P2":(S.mode==="cpucpu"?"CPU 2":"CPU"));
-  for(let row=0;row<3;row++)for(let col=0;col<3;col++){
+  for(let i0=0;i0<CHARS.length;i0++){const row=Math.floor(i0/3),col=i0%3;
     const i=row*3+col,r=cardRect(i);
     ctx.fillStyle="rgba(8,6,26,.92)";rr(r.x,r.y,r.w,r.h,12);ctx.fill();
     if(i<CHARS.length){
@@ -1123,8 +1123,6 @@ function drawSelect(){
       if(por&&por.complete&&por.naturalWidth)drawPortraitCover(por,r.x+3,r.y+3,r.w-6,r.h-6,false,1);
       if(S.chosen[0]===i)txt(S.mode==="cpucpu"?"CPU1":"P1",r.x+26,r.y+18,15,"#ff5b6a","center",900,"#000");
       if(S.chosen[1]===i)txt(S.mode==="2p"?"P2":"CPU",r.x+r.w-26,r.y+18,15,"#d7dde8","center",900,"#000");
-    }else{
-      txt("?",r.x+r.w/2,r.y+r.h/2,40,"rgba(170,180,196,.5)","center",900);
     }
     const active=i<CHARS.length&&(S.cursor===i||S.hover===i);
     ctx.strokeStyle=active?"#ffd21f":"rgba(200,164,21,.65)";ctx.lineWidth=active?5:2;
@@ -1140,7 +1138,7 @@ function drawSelect(){
   txt(S.mode==="2p"?"P1: A/D + F  •  P2: ←/→ + ,  •  clicca la griglia":"A/D + F  •  R casuale  •  clicca la griglia",
       W/2,668,16,"#dfe9ff","center",700,"rgba(0,0,0,.9)");
 }
-function stageRect(i){const n=8,w=104,gap=14,total=n*w+(n-1)*gap;return{x:(W-total)/2+i*(w+gap),y:i%2?452:432,w:w,h:196};}
+function stageRect(i){const n=STAGES.length,w=104,gap=14,total=n*w+(n-1)*gap;return{x:(W-total)/2+i*(w+gap),y:i%2?452:432,w:w,h:196};}
 function drawStageSelect(){
   drawSelectBg();
   txt("SCEGLI IL LIVELLO",W/2,52,44,"#fff","center",900,"#0a0a10");
@@ -1161,14 +1159,8 @@ function drawStageSelect(){
   txt(cur.name,W/2,332,46,"#ffffff","center",900,"rgba(0,0,0,.9)");
   txt(cur.sub+"   •   "+cur.desc,W/2,362,18,"#ffb3ba","center",800,"rgba(0,0,0,.9)");
   // strisce verticali
-  for(let i=0;i<8;i++){
+  for(let i=0;i<STAGES.length;i++){
     const r=stageRect(i),st=STAGES[i];
-    if(!st){
-      ctx.save();ctx.setLineDash([8,6]);ctx.strokeStyle="rgba(170,180,196,.5)";ctx.lineWidth=2;
-      rr(r.x,r.y,r.w,r.h,8);ctx.stroke();ctx.setLineDash([]);
-      txt("?",r.x+r.w/2,r.y+r.h/2,40,"rgba(170,180,196,.6)","center",900);
-      ctx.restore();continue;
-    }
     const active=S.stageCursor===i||S.stageHover===i;
     ctx.save();rr(r.x,r.y,r.w,r.h,8);ctx.clip();
     if(st.img&&st.img.complete&&st.img.naturalWidth){
