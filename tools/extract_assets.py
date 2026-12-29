@@ -53,10 +53,20 @@ def frames_of(path):
     return out
 
 
+def frames_grid(path,cols=8,rows=3):
+    im=Image.open(path).convert("RGBA"); out=[]
+    for r in range(rows):
+        for c in range(cols):
+            cell=im.crop((c*im.width//cols,r*im.height//rows,(c+1)*im.width//cols,(r+1)*im.height//rows))
+            box=cell.getbbox()
+            if not box: continue
+            crop=cell.crop(box); out.append((crop,round(crop.width/2,1)))
+    return out
+
 def main():
     sprites = {}
     for name, path in SHEETS.items():
-        fr = frames_of(path)
+        fr = frames_grid(path) if name=='ciel' else frames_of(path)
         for i, (img, ax) in enumerate(fr):
             sprites[f"{name}_{i}"] = (img, ax)
         print(name, len(fr), "frame")

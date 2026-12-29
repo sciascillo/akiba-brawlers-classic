@@ -4,9 +4,18 @@ import json, pathlib
 from PIL import Image
 from extract_assets import frames_of, ROOT, MEDIA
 SHEETS={"sciascillo":MEDIA/"image-b7740c1b.png","bass":MEDIA/"image-992acf31.png","zechs":MEDIA/"image-e21abffa.png","momo":MEDIA/"image-e6ce5ed5.png","enigmimmo":MEDIA/"image-7f4284a8.png","ciel":MEDIA/"immagine-03a4c48c.png"}
+def frames_grid(path,cols=8,rows=3):
+    im=Image.open(path).convert("RGBA"); out=[]
+    for r in range(rows):
+        for c in range(cols):
+            cell=im.crop((c*im.width//cols,r*im.height//rows,(c+1)*im.width//cols,(r+1)*im.height//rows))
+            box=cell.getbbox()
+            if box:
+                crop=cell.crop(box); out.append((crop,round(crop.width/2,1)))
+    return out
 sprites={}
 for name,path in SHEETS.items():
-    fr=frames_of(path); print(name,len(fr),"frame mirror")
+    fr=frames_grid(path) if name=='ciel' else frames_of(path); print(name,len(fr),"frame mirror")
     for i,(img,ax) in enumerate(fr): sprites[f"{name}_{i}"]=(img,ax)
 W=2048; x=y=shelf_h=0; atlas={}
 sheet=Image.new("RGBA",(W,1600),(0,0,0,0))
