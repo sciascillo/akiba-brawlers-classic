@@ -15,7 +15,7 @@ def frames_grid(path,cols=8,rows=3):
     return out
 sprites={}
 for name,path in SHEETS.items():
-    fr=frames_grid(path) if name=='ciel' else frames_of(path); print(name,len(fr),"frame mirror")
+    fr=frames_grid(path,{'sciascillo':8,'bass':9,'zechs':10,'momo':7,'enigmimmo':9,'ciel':8}[name],3 if name=='ciel' else 4); print(name,len(fr),"frame mirror")
     for i,(img,ax) in enumerate(fr): sprites[f"{name}_{i}"]=(img,ax)
 W=2048; x=y=shelf_h=0; atlas={}
 sheet=Image.new("RGBA",(W,1600),(0,0,0,0))

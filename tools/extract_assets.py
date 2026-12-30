@@ -66,7 +66,7 @@ def frames_grid(path,cols=8,rows=3):
 def main():
     sprites = {}
     for name, path in SHEETS.items():
-        fr = frames_grid(path) if name=='ciel' else frames_of(path)
+        fr = frames_grid(path,{'sciascillo':8,'bass':9,'zechs':10,'momo':7,'enigmimmo':9,'ciel':8}[name],3 if name=='ciel' else 4)
         for i, (img, ax) in enumerate(fr):
             sprites[f"{name}_{i}"] = (img, ax)
         print(name, len(fr), "frame")
