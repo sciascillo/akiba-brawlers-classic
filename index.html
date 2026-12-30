@@ -921,7 +921,7 @@ function frameFor(f){
 }
 function drawSprite(charId,frameIdx,x,y,scale,facing,flash,cropBottom,tinted){
   const useMirror=tinted&&sprMirrorImg.complete&&sprMirrorImg.naturalWidth&&ATLAS_MIRROR[charId+"_"+frameIdx];
-  const fr=useMirror?ATLAS_MIRROR[charId+"_"+frameIdx]:ATLAS[charId+"_"+frameIdx];
+  const fr=(useMirror?ATLAS_MIRROR[charId+"_"+frameIdx]:ATLAS[charId+"_"+frameIdx])||ATLAS[charId+"_0"];
   if(!fr||!sprImg.complete||!sprImg.naturalWidth)return;
   let[sx,sy,w,h,ax]=fr;
   const cut=cropBottom?Math.min(h-20,Math.round(cropBottom/scale)):0;
@@ -938,7 +938,7 @@ function drawSprite(charId,frameIdx,x,y,scale,facing,flash,cropBottom,tinted){
   }
   ctx.restore();
 }
-function drawFighter(f,scaleMul){
+function drawFighter(f,scaleMul){if(!isFinite(f.x))f.x=f.side===0?340:940;if(!isFinite(f.y))f.y=GROUND;
   const scale=f.c.scale*(scaleMul||1);
   // ombra a terra (la sprite ne ha già una ai piedi quando è al suolo)
   const air=GROUND-f.y;
@@ -1046,7 +1046,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v0.93",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v0.94",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
