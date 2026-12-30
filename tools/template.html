@@ -211,7 +211,7 @@ const CHARS=[
   speed:1.08,power:1.02,jump:1.06,maxHp:102,
   anim:{idle:[0,1,2],walk:[3,4,0],crouch:[5],jump:[7],punch:[8,9],cpunch:[10],kick:[11,13],sweep:[10],special:[14],block:[6],hurt:[16,17],ko:[19],win:[22],taunt:[23]}}
 ];
-let cielUnlocked=false;const rosterN=()=>cielUnlocked?CHARS.length:5;
+let cielUnlocked=typeof localStorage!=='undefined'&&localStorage.getItem('akiba-ciel')==='1';const unlockCiel=()=>{cielUnlocked=true;typeof localStorage!=='undefined'&&localStorage.setItem('akiba-ciel','1');};const rosterN=()=>cielUnlocked?CHARS.length:5;
 
 /* ---------- Stato ---------- */
 const S={screen:"title",introT:0,mode:"cpu",time:0,phase:"intro",phaseT:0,round:1,wins:[0,0],timer:60,
@@ -1235,7 +1235,7 @@ function drawMatchEnd(){
   txt("Round vinti: "+S.wins[0]+" — "+S.wins[1]+"   •   "+currentStage().name+" resta sua, per ora.",W/2,402,20,"#c9d2e0","center",600);
   const arc=S.mode==="arcade"&&S.arcade;
   const arcDone=arc&&S.winner===0&&S.arcade.step>=S.arcade.order.length-1;
-  if(arcDone){cielUnlocked=true;txt("MA SEI TROPPO FORTE... ora però vai a fare qualcosa di più utile",W/2,436,22,"#ffd21f","center",900,"#8f0a18");}
+  if(arcDone){unlockCiel();txt("MA SEI TROPPO FORTE... ora però vai a fare qualcosa di più utile",W/2,436,22,"#ffd21f","center",900,"#8f0a18");}
   else if(arc)txt("Arcade — tappa "+(S.arcade.step+1)+" / "+S.arcade.order.length,W/2,436,20,"#ffd21f","center",800);
   txt(arc?(arcDone?"Invio = menu      Esc/Q = selezione":(S.winner===0?"Invio = prossimo avversario      Esc/Q = selezione":"Invio = riprova      Esc/Q = selezione")):"Invio = rivincita      Esc/Q = selezione",W/2,468,19,"#aab4c4","center",600);
   drawButton(BTN_REMATCH,arc?(arcDone?"MENU":(S.winner===0?"PROSSIMO":"RIPROVA")):"RIVINCITA","#ff2233");drawButton(BTN_SELECT,"SELEZIONE","#d7dde8");
@@ -1323,7 +1323,7 @@ function step(dtReal){
     const seq=["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight"];
     window._cheat=window._cheat||0;
     if(pressed.has(seq[window._cheat]))window._cheat++;else if(pressed.size&&!pressed.has("Enter"))window._cheat=pressed.has(seq[0])?1:0;
-    if(window._cheat>=seq.length&&pressed.has("Enter")){cielUnlocked=true;window._cheat=0;audioInit();sfx.confirm();floater(W/2,300,"CIEL SBLOCCATA!","#b9a5ff");tone(520,.35,"triangle",.5,980);setTimeout(()=>tone(980,.3,"triangle",.45,620),180);toMenu();}
+    if(window._cheat>=seq.length&&pressed.has("Enter")){unlockCiel();window._cheat=0;audioInit();sfx.confirm();floater(W/2,300,"CIEL SBLOCCATA!","#b9a5ff");tone(520,.35,"triangle",.5,980);setTimeout(()=>tone(980,.3,"triangle",.45,620),180);toMenu();}
     else if(pressed.has("Enter")||pressed.has("Space")||pressed.has("KeyF")){audioInit();sfx.confirm();toMenu();}
   }else if(S.screen==="menu"){
     if(pressed.has("KeyW")||pressed.has("ArrowUp")){S.menuCursor=(S.menuCursor+MENU.length-1)%MENU.length;sfx.select();}
