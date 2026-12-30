@@ -1,4 +1,4 @@
-# 🥊 Akiba Brawlers Classic — v0.95
+# 🥊 Akiba Brawlers Classic — v0.96
 
 **▶ [GIOCA ORA](https://sciascillo.github.io/akiba-brawlers-classic/)**
 

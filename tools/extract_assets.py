@@ -75,7 +75,7 @@ def main():
     W = 2048
     x = y = shelf_h = 0
     atlas = {}
-    sheet = Image.new("RGBA", (W, 1600), (0, 0, 0, 0))
+    sheet = Image.new("RGBA", (W, 4096), (0, 0, 0, 0))
     for name, (img, ax) in sorted(sprites.items(), key=lambda kv: -kv[1][0].height):
         if x + img.width > W:
             x, y, shelf_h = 0, y + shelf_h + 2, 0

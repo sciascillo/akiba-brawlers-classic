@@ -18,7 +18,7 @@ for name,path in SHEETS.items():
     fr=frames_grid(path) if name=='ciel' else frames_of(path); print(name,len(fr),"frame mirror")
     for i,(img,ax) in enumerate(fr): sprites[f"{name}_{i}"]=(img,ax)
 W=2048; x=y=shelf_h=0; atlas={}
-sheet=Image.new("RGBA",(W,1600),(0,0,0,0))
+sheet=Image.new("RGBA",(W,4096),(0,0,0,0))
 for name,(img,ax) in sorted(sprites.items(),key=lambda kv:-kv[1][0].height):
     if x+img.width>W: x,y,shelf_h=0,y+shelf_h+2,0
     sheet.alpha_composite(img,(x,y)); atlas[name]=[x,y,img.width,img.height,ax]
