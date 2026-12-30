@@ -223,7 +223,7 @@ function setKey(code,down){ if(down){ if(!keys.has(code))pressed.add(code); keys
 
 /* ---------- Audio sintetizzato ---------- */
 let AC=null,master=null;
-const THEMES=["tema-sciascillo-classic.mp3","tema-bass-classic.mp3","tema-zechs.mp3","tema-momo.mp3","tema-enigmimmo-classic.mp3","tema-ciel-classic.mp3"];
+const THEMES=["tema-sciascillo-classic.mp3","tema-bass-classic.mp3","tema-zechs.mp3","tema-momo.mp3","tema-enigmimmo.mp3","tema-ciel-classic.mp3"];
 const bgm=(typeof Audio!=="undefined")?new Audio("musica.mp3"):null;
 let currentTrack="musica.mp3";
 if(bgm){bgm.loop=true;bgm.preload="auto";bgm.volume=.2;}
