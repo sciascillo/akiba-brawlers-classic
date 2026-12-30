@@ -30,7 +30,7 @@ BG_SRC = MEDIA / "image-cad2eeda.png"
 def frames_of(path):
     im = Image.open(path).convert("RGBA")
     a = np.array(im)
-    fg = a[:, :, 3] > 20
+    fg = ndimage.binary_dilation(a[:, :, 3] > 20, iterations=4)
     lab, _ = ndimage.label(fg, structure=np.ones((3, 3)))
     comps = []
     for i, sl in enumerate(ndimage.find_objects(lab), 1):
@@ -66,7 +66,7 @@ def frames_grid(path,cols=8,rows=3):
 def main():
     sprites = {}
     for name, path in SHEETS.items():
-        fr = frames_grid(path,{'sciascillo':8,'bass':9,'zechs':10,'momo':7,'enigmimmo':9,'ciel':8}[name],3 if name=='ciel' else 4)
+        fr = frames_grid(path) if name=='ciel' else frames_of(path)
         for i, (img, ax) in enumerate(fr):
             sprites[f"{name}_{i}"] = (img, ax)
         print(name, len(fr), "frame")
