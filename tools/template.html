@@ -127,7 +127,6 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 /* Asset forniti da Francesco, incorporati da tools/build.py */
 const bgImg=new Image(); bgImg.src="__BG_DATA__";
 const sprImg=new Image(); sprImg.src="__SPRITES_DATA__";
-const introImg=new Image();introImg.src="assets/intro-aislop-v2.png";
 const logoImg=new Image(); logoImg.src="__LOGO_DATA__";
 const ATLAS=__ATLAS_JSON__;
 const sprMirrorImg=new Image(); sprMirrorImg.src="__SPRITES_MIRROR_DATA__";
@@ -214,7 +213,7 @@ const CHARS=[
 let cielUnlocked=typeof localStorage!=='undefined'&&localStorage.getItem('akiba-ciel')==='1';const unlockCiel=()=>{cielUnlocked=true;typeof localStorage!=='undefined'&&localStorage.setItem('akiba-ciel','1');};const rosterN=()=>cielUnlocked?CHARS.length:5;
 
 /* ---------- Stato ---------- */
-const S={screen:"title",introT:0,mode:"cpu",time:0,phase:"intro",phaseT:0,round:1,wins:[0,0],timer:60,
+const S={screen:"title",mode:"cpu",time:0,phase:"intro",phaseT:0,round:1,wins:[0,0],timer:60,
   fighters:[],projectiles:[],beams:[],particles:[],floaters:[],shake:0,hitstop:0,slow:0,paused:false,muted:false,
   selectStep:0,cursor:0,chosen:[-1,-1],hover:-1,stageIdx:0,stageCursor:0,stageHover:-1,winner:-1,announce:"",announceT:0,
   combo:[0,0],comboT:[0,0],cutin:null,musicStep:0,musicT:0,started:false,cam:0,menuCursor:0,menuHover:-1,arcade:null};
@@ -1255,10 +1254,6 @@ function drawCutin(){
   ctx.restore();
 }
 function draw(){
- if(S.screen==="intro"){ctx.fillStyle="#0d0630";ctx.fillRect(0,0,W,H);
-  if(introImg.complete&&introImg.naturalWidth){const sc=Math.min(W/introImg.naturalWidth,H/introImg.naturalHeight);
-   ctx.drawImage(introImg,(W-introImg.naturalWidth*sc)/2,(H-introImg.naturalHeight*sc)/2,introImg.naturalWidth*sc,introImg.naturalHeight*sc);}
-  return;}
   ctx.save();
   if(S.shake>0)ctx.translate(rnd(-S.shake,S.shake),rnd(-S.shake,S.shake)*.6);
   drawBackground();
@@ -1313,7 +1308,7 @@ function step(dtReal){
   let dt=dtReal;
   if(S.hitstop>0){S.hitstop-=dtReal;dt*=.07;}
   if(S.slow>0){S.slow-=dtReal;dt*=.38;}
-  S.time+=dt;if(S.screen==="intro"){S.introT+=dt;if(S.introT>3.5)S.screen="title";}S.announceT+=dt;if(S.cutin){S.cutin.t+=dtReal;if(S.cutin.t>=S.cutin.life)S.cutin=null;}S.shake=Math.max(0,S.shake-dtReal*34);
+  S.time+=dt;S.announceT+=dt;if(S.cutin){S.cutin.t+=dtReal;if(S.cutin.t>=S.cutin.life)S.cutin=null;}S.shake=Math.max(0,S.shake-dtReal*34);
   S.particles.forEach(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=520*dt;});
   S.particles=S.particles.filter(p=>p.t<p.life);
   S.floaters.forEach(f=>f.t+=dt);S.floaters=S.floaters.filter(f=>f.t<1.15);
