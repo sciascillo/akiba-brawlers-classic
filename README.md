@@ -4,7 +4,7 @@
 
 ![Akiba Brawlers Classic](assets/logo.png)
 
-![Akiba Brawlers Classic — Akihabara](anteprima.jpg?v=2)
+![Akiba Brawlers Classic — Akihabara](anteprima-classic.jpg?v=3)
 
 Picchiaduro 2D giocabile nel browser: **5 lottatori** e **7 stage animati**
 tra Tokyo e Osaka — Akihabara, Tempio Sensoji, Dotonbori Ponte, Kabukicho
