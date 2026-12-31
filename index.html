@@ -71,7 +71,7 @@
     #rotate p{color:#b8c0cf;max-width:300px;line-height:1.5}
   }
   footer{color:#7d8698;font-size:12px;margin-top:14px;text-align:center;line-height:1.6}
-</style>
+@font-face{font-family:'AkibaBrawlers';src:url('assets/akiba-font.woff2') format('woff2');font-display:swap}</style>
 </head>
 <body>
 <header>
@@ -597,7 +597,7 @@ function separate(){
 /* ---------- Disegno ---------- */
 function rr(x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 function txt(s,x,y,size,color,align,weight,stroke){
-  ctx.font="italic "+(weight||900)+" "+size+"px 'Arial Black','Segoe UI',system-ui,sans-serif";ctx.textAlign=align||"center";ctx.textBaseline="middle";
+  ctx.font="italic "+(weight||900)+" "+size+"px 'AkibaBrawlers','Segoe UI',system-ui,sans-serif";ctx.textAlign=align||"center";ctx.textBaseline="middle";
   if(stroke){ctx.lineWidth=Math.max(3,size/7);ctx.strokeStyle=stroke;ctx.strokeText(s,x,y);}
   ctx.fillStyle=color;ctx.fillText(s,x,y);
 }
@@ -1046,7 +1046,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v1.0",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v1.1",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
