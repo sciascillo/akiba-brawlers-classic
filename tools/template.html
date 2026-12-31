@@ -201,7 +201,7 @@ const CHARS=[
  {id:"momo",name:"Momo Gunplagirl",title:"Gunpla e artiglieria",desc:"Treccia rossa, tatuaggi e un carro del 1917.",special:"Renault FT",
   quote:"Modellino finito. Ora si spara sul serio.",accent:"#37d67a",projColor:"#ffb020",scale:1.82,
   speed:1.02,power:1.05,jump:1.0,maxHp:104,
-  anim:{idle:[0,1,2,3,4,5,6],walk:[7,0,8,1],crouch:[9,10],jump:[11,12],punch:[14,15],cpunch:[16],kick:[17,18,19],sweep:[13],special:[20],block:[21,22],hurt:[23,24],ko:[25],win:[20],taunt:[20]}},
+  anim:{idle:[0,1,2,3,4,5,6],walk:[7,0,8,1],crouch:[9,10],jump:[11],punch:[14,15],cpunch:[16],kick:[17,18,19],sweep:[13],special:[20],block:[21,22],hurt:[23,24],ko:[25],win:[20],taunt:[20]}},
  {id:"enigmimmo",name:"Enigmimmo",title:"L'ombra enigmatica",desc:"Nessuno sa chi sia. Tutti ricevono le sue lettere.",special:"Lettera Minatoria",
   quote:"Hai ricevuto la mia lettera?",accent:"#b44dff",projColor:"#b44dff",scale:1.82,
   speed:1.05,power:1.0,jump:1.05,maxHp:100,
@@ -1046,7 +1046,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v1.1",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v1.2",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
