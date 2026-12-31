@@ -209,7 +209,7 @@ const CHARS=[
  {id:"ciel",name:"Ciel",title:"La segreta",desc:"Capelli blu, fiamme viola e un gattone.",special:"Nobu!",
   quote:"Nobu, pensaci tu.",accent:"#7a5cff",projColor:"#7a5cff",scale:1.45,
   speed:1.08,power:1.02,jump:1.06,maxHp:102,
-  anim:{idle:[0,1,2],walk:[3,4,0],crouch:[5],jump:[7],punch:[8,9],cpunch:[10],kick:[11,13],sweep:[10],special:[14],block:[6],hurt:[16,17],ko:[19],win:[22],taunt:[23]}}
+  anim:{idle:[0,1,2],walk:[3,4,0],crouch:[5],jump:[7],punch:[8,9],cpunch:[10],kick:[11,13],sweep:[10],special:[15],block:[6],hurt:[16,17],ko:[19],win:[22],taunt:[23]}}
 ];
 let cielUnlocked=typeof localStorage!=='undefined'&&localStorage.getItem('akiba-ciel')==='1';const unlockCiel=()=>{cielUnlocked=true;typeof localStorage!=='undefined'&&localStorage.setItem('akiba-ciel','1');};const rosterN=()=>cielUnlocked?CHARS.length:5;
 
@@ -1046,7 +1046,7 @@ function drawTitle(){
   slash(-30,180,300,"rgba(255,255,255,.5)");slash(W-270,596,300,"rgba(255,255,255,.5)");
   drawLogo(W/2,252,840);
   if(Math.sin(S.time*4.4)>-.25)txt("PREMI INVIO O CLICCA PER INIZIARE",W/2,600,30,"#ffffff","center",900,"#4a050d");
-  txt("v1.3",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
+  txt("v1.4",W/2,684,17,"rgba(230,236,245,.85)","center",700,"rgba(0,0,0,.8)");
 }
 function drawMenu(){
   ctx.fillStyle="rgba(5,4,10,.55)";ctx.fillRect(0,0,W,H);
