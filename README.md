@@ -1,6 +1,4 @@
-# 🥊 Akiba Brawlers Classic — v1.4
-
-[![🥟 Buy me a Panzerotto](https://img.shields.io/badge/%F0%9F%A5%9F_Buy_me_a_Panzerotto-B30D1E?style=for-the-badge&labelColor=08080D)](https://buymeacoffee.com/sciascillo)
+# 🥊 Akiba Brawlers Classic — v1.5
 
 **▶ [GIOCA ORA](https://sciascillo.github.io/akiba-brawlers-classic/)**
 
